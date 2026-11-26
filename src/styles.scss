@@ -1,0 +1,115 @@
+/* You can add global styles to this file, and also import other style files */
+
+@use "@angular/material" as mat;
+
+@include mat.core();
+$vitrivr-theme: mat.define-dark-theme((
+  color: (primary: mat.define-palette(mat.$teal-palette, 300), accent: mat.define-palette(mat.$cyan-palette, 300)),
+  typography: mat.define-typography-config(), density: 0
+));
+@include mat.all-component-themes($vitrivr-theme);
+
+:root {
+  color-scheme: dark;
+  --bg: #101419;
+  --panel: #191f27;
+  --panel-alt: #232c36;
+  --border: #35414e;
+  --text: #e5ecf2;
+  --muted: #a3b2c2;
+  --accent: #80cbc4;
+  --accent-bg: #203c3d;
+  --danger-bg: #412729;
+  --danger: #ffb4ab;
+}
+
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); }
+a { color: var(--accent); }
+.mat-expansion-panel, .mat-mdc-select-panel { background: var(--panel); }
+.search-card .mat-mdc-tab { min-width: 0; padding: 0 16px; }
+.page { width: min(1200px, calc(100% - 48px)); margin: 0 auto; padding: 40px 0 64px; }
+.page h1 { font-size: 34px; line-height: 1.2; font-weight: 500; letter-spacing: -.8px; margin: 0 0 12px; }
+.page h2 { font-size: 22px; line-height: 1.4; font-weight: 500; }
+button, a, input, textarea { -webkit-tap-highlight-color: transparent; }
+@media(max-width:600px) {
+  .page { width: calc(100% - 32px); padding-top: 28px; }
+  .page h1 { font-size: 29px; }
+  .search-card .mat-mdc-tab { padding: 0 8px; }
+  .search-card .mdc-tab__text-label { font-size: 12px; letter-spacing: .2px; }
+}
+
+/** In their unmatched wisdowm, angular deprecated flex-layout (fx* directives) and thus, we'll have to build our own */
+.flex-container {
+  display: flex;
+  flex-wrap: wrap;
+}
+.flex-layout-row {
+  flex-direction: row;
+}
+
+.flex-layout-column {
+  flex-direction: column;
+}
+
+.flex-start{
+  justify-content: flex-start;
+}
+
+.flex-space-between {
+  justify-content: space-between;
+}
+
+.flex-align-start {
+  align-items: flex-start;
+}
+
+.flex-align-center {
+  align-items: center;
+}
+
+.flex-align-stretch {
+  align-items: stretch;
+}
+
+.flex-content-align-start {
+  align-content: flex-start;
+}
+
+.flex-content-align-center {
+  align-content: center;
+}
+
+.flex-content-align-between {
+  align-content: space-between;
+}
+
+.spacer-flex {
+  flex: 1 1 auto;
+}
+
+.mat-mdc-snack-bar-container {
+  &.blue-snackbar {
+       --mdc-snackbar-container-color: #2196f3;
+       --mat-mdc-snack-bar-button-color: #fff;
+       --mdc-snackbar-supporting-text-color: #fff;
+     }
+  &.green-snackbar {
+    --mdc-snackbar-container-color: #088c00;
+    --mat-mdc-snack-bar-button-color: #fff;
+    --mdc-snackbar-supporting-text-color: #fff;
+  }
+  &.red-snackbar {
+    --mdc-snackbar-container-color: #e21e31;
+    --mat-mdc-snack-bar-button-color: #fff;
+    --mdc-snackbar-supporting-text-color: #fff;
+  }
+  &.yellow-snackbar {
+    --mdc-snackbar-container-color: #e2c11e;
+    --mat-mdc-snack-bar-button-color: #fff;
+    --mdc-snackbar-supporting-text-color: #fff;
+  }
+}

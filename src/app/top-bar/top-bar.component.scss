@@ -1,0 +1,28 @@
+.top-bar {
+  height: 88px;
+  padding: 0 max(24px, calc((100vw - 1200px) / 2));
+  gap: 52px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1.1;
+}
+
+nav { display: flex; align-self: stretch; align-items: center; }
+nav a { height: 44px; color: var(--muted); }
+.active { background: var(--accent-bg); color: var(--accent) !important; }
+
+@media (max-width: 760px) {
+  .top-bar { height: auto; min-height: 80px; padding: 16px 20px; gap: 16px; flex-wrap: wrap; }
+  nav a { font-size: 12px; }
+  .brand { font-size: 22px; }
+}
