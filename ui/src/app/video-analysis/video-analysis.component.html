@@ -1,0 +1,23 @@
+<main class="page">
+  <a mat-button class="back-link" routerLink="/search"><mat-icon>arrow_back</mat-icon>Back to Video Search</a>
+  <h1>Video</h1>
+  <mat-progress-bar *ngIf="loading" mode="indeterminate" aria-label="Loading video"></mat-progress-bar>
+  <div *ngIf="error" class="error" role="alert">{{error}} <a routerLink="/search">Return to search</a></div>
+  <ng-container *ngIf="video">
+    <div class="video-heading"><div><h2>{{video.title}}</h2><p>{{library.settings.value.source === 'demo' ? 'Demo collection' : library.settings.value.collection}}<span>·</span>{{video.segments.length}} {{library.settings.value.source === 'demo' ? 'indexed segments' : 'matching segments'}}</p></div><span class="video-type"><mat-icon>movie</mat-icon>VIDEO</span></div>
+    <mat-card class="analysis-card">
+      <div class="player-wrap"><video #player controls playsinline preload="metadata" [src]="video.mediaUrl" [poster]="video.segments.length ? video.segments[0].thumbnailUrl : ''" (loadedmetadata)="metadataLoaded()" (timeupdate)="timeUpdated()" (error)="playbackError = 'This video could not be loaded. Check the MP4 URL and that the media server supports playback and seeking.'" aria-label="Video player"></video></div>
+      <div *ngIf="playbackError" class="error playback-error" role="alert">{{playbackError}} <a [href]="video.mediaUrl" target="_blank" rel="noopener">Open video URL</a></div>
+      <div class="player-caption"><span><mat-icon>schedule</mat-icon>{{format(currentTime)}} <span class="muted">/ {{format(duration)}}</span></span><span class="muted">Click a segment below to jump to that moment</span></div>
+      <div class="timeline">
+        <div class="timeline-heading"><h3>Scene timeline</h3><span>{{format(duration)}}</span></div>
+        <mat-slider class="timeline-slider" [min]="0" [max]="duration || 1" [step]="0.1" [disabled]="!duration"><input matSliderThumb [value]="currentTime" (valueChange)="seek($event)" aria-label="Seek video"></mat-slider>
+        <div class="segment-strip" role="group" aria-label="Video segments">
+          <button *ngFor="let segment of video.segments; let i = index" type="button" class="segment" [class.active]="isActive(segment)" [attr.aria-pressed]="isActive(segment)" [attr.aria-label]="'Seek to segment ' + (i + 1) + ' at ' + format(segment.start)" (click)="selectSegment(segment)"><img [src]="segment.thumbnailUrl" alt="" loading="lazy" (error)="thumbnailFailed($event)"><span><strong>Scene {{i + 1}}</strong><time>{{format(segment.start)}}</time></span></button>
+        </div>
+        <p *ngIf="library.settings.value.source === 'vitrivr'" class="timeline-note">Showing segments returned by this search, in chronological order.</p>
+      </div>
+    </mat-card>
+  </ng-container>
+  <mat-card class="empty-state" *ngIf="!video && !loading && !error"><mat-icon>smart_display</mat-icon><h2>No video selected</h2><p>Open a search result to play a video.</p><a mat-flat-button color="primary" routerLink="/search">Back to search<mat-icon>arrow_forward</mat-icon></a></mat-card>
+</main>

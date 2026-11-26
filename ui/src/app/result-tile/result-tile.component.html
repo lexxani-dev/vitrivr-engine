@@ -1,0 +1,6 @@
+<a class="result-link" [routerLink]="['/video', match.video.id]" [queryParams]="{segment: match.segment.id, time: match.segment.start}" (click)="library.remember(match.video)" [attr.aria-label]="'Play ' + match.video.title + ' at ' + format(match.segment.start)">
+  <mat-card class="result-card">
+    <div class="thumbnail"><img [src]="match.segment.thumbnailUrl" alt="" loading="lazy" (error)="thumbnailFailed($event)"><span class="time"><mat-icon>schedule</mat-icon>{{format(match.segment.start)}}</span><span class="play"><mat-icon>play_arrow</mat-icon></span></div>
+    <div class="result-details"><h3>{{match.video.title}}</h3><p><span>{{format(match.segment.start)}} – {{format(match.segment.end)}}</span><span class="open">Play<mat-icon>arrow_forward</mat-icon></span></p></div>
+  </mat-card>
+</a>

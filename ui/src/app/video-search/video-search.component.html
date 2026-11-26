@@ -1,0 +1,88 @@
+<main class="page">
+  <div class="page-heading">
+    <h1>Video Search</h1>
+    <span class="collection"><mat-icon>video_library</mat-icon>{{settings.value.source === 'demo' ? 'Demo collection' : settings.value.collection}}</span>
+  </div>
+
+  <mat-card class="search-card">
+    <mat-tab-group [selectedIndex]="mode" (selectedIndexChange)="changeMode($event)" animationDuration="0ms">
+      <mat-tab label="Text search">
+        <form (ngSubmit)="search()" class="search-pane">
+          <mat-form-field appearance="outline" class="description-field">
+            <mat-label>Scene description</mat-label>
+            <textarea matInput name="description" [(ngModel)]="description" [disabled]="busy" rows="3" maxlength="2000" placeholder="For example, a brown bear standing in a river"></textarea>
+          </mat-form-field>
+          <div class="pane-footer">
+            <button mat-flat-button color="primary" type="submit" [disabled]="busy || imageReading || videoReading || !description.trim()"><mat-icon>search</mat-icon>Search videos</button>
+          </div>
+        </form>
+      </mat-tab>
+      <mat-tab label="Image search">
+        <div class="search-pane" (dragover)="$event.preventDefault()" (drop)="drop($event)">
+          <input #imageFile type="file" accept="image/jpeg,image/png" (change)="fileSelected($event)" hidden>
+          <div class="upload-area" *ngIf="!image">
+            <mat-icon class="upload-icon">add_photo_alternate</mat-icon>
+            <h3>{{imageReading ? 'Reading image…' : 'Upload image'}}</h3>
+            <p>Drop a JPG or PNG, or paste a screenshot with Ctrl+V / ⌘V.</p>
+            <button mat-stroked-button type="button" (click)="imageFile.click()" [disabled]="busy || imageReading || videoReading">Choose image</button>
+            <small>JPG or PNG · up to 10 MB</small>
+          </div>
+          <div *ngIf="image" class="image-preview"><img [src]="image.dataUrl" alt="Image to search for"><div><p>{{image.name}}</p><button mat-stroked-button (click)="clearImage()" [disabled]="busy">Remove image</button></div></div>
+          <div class="pane-footer">
+            <button mat-flat-button color="primary" (click)="search()" [disabled]="busy || imageReading || videoReading || !image"><mat-icon>image_search</mat-icon>Search videos</button>
+          </div>
+          <p class="sample-links" *ngIf="settings.value.source === 'demo'">Sample images: <a href="assets/demo/flowers-1.jpg" download="flowers.jpg">flowers</a>, <a href="assets/demo/wildlife-1.jpg" download="bear.jpg">bear</a>.</p>
+        </div>
+      </mat-tab>
+      <mat-tab label="Video search">
+        <div class="search-pane" (dragover)="$event.preventDefault()" (drop)="dropVideo($event)">
+          <input #videoFile type="file" accept="video/mp4,video/webm,.mp4,.webm" (change)="videoSelected($event)" hidden>
+          <div class="upload-area" *ngIf="!videoQuery">
+            <mat-icon class="upload-icon">video_file</mat-icon>
+            <h3>{{videoReading ? 'Reading video…' : 'Upload video'}}</h3>
+            <p>Drop an MP4 or WebM file to find matching clips.</p>
+            <button mat-stroked-button type="button" (click)="videoFile.click()" [disabled]="busy || imageReading || videoReading">Choose video</button>
+            <button mat-button type="button" *ngIf="videoReading" (click)="clearVideo()">Cancel</button>
+            <small>MP4 or WebM · up to 100 MB</small>
+          </div>
+          <div *ngIf="videoQuery" class="video-query-preview">
+            <div class="image-preview"><video [src]="videoQuery.previewUrl" controls playsinline preload="metadata" aria-label="Selected video"></video><div><p>{{videoQuery.name}}</p><p class="hint">{{format(videoQuery.duration)}}</p><button mat-stroked-button type="button" (click)="clearVideo()" [disabled]="busy">Remove video</button></div></div>
+            <div class="query-frames" aria-label="Video search frames"><img *ngFor="let frame of videoQuery.frames" [src]="frame.dataUrl" [alt]="'Frame at ' + format(frame.time)"></div>
+          </div>
+          <div class="pane-footer">
+            <button mat-flat-button color="primary" (click)="search()" [disabled]="busy || imageReading || videoReading || !videoQuery"><mat-icon>video_library</mat-icon>Search videos</button>
+          </div>
+          <p class="sample-links" *ngIf="settings.value.source === 'demo'">Sample videos: <a href="assets/demo/flowers.mp4" download="flowers.mp4">flowers</a>, <a href="assets/demo/wildlife.mp4" download="wildlife.mp4">bear</a>.</p>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+    <mat-progress-bar *ngIf="busy || imageReading || videoReading" mode="indeterminate" [attr.aria-label]="videoReading ? 'Reading video' : imageReading ? 'Reading image' : 'Searching videos'"></mat-progress-bar>
+  </mat-card>
+
+  <div *ngIf="error" class="notice error" role="alert"><mat-icon>error_outline</mat-icon><span>{{error}}</span><button mat-button (click)="search()" [disabled]="busy">Retry</button></div>
+  <div class="results-heading"><div><h2>{{searched ? 'Search results' : 'Collection'}}</h2><p *ngIf="!busy">{{results.length}} {{results.length === 1 ? 'segment' : 'segments'}}<ng-container *ngIf="searched && library.lastQueryLabel"> for “{{library.lastQueryLabel}}”</ng-container></p></div>
+    <button mat-button (click)="browse()" *ngIf="searched && settings.value.source === 'demo'" [disabled]="busy">View all clips<mat-icon>arrow_forward</mat-icon></button>
+  </div>
+  <app-result-display [matches]="results"></app-result-display>
+  <mat-card *ngIf="!results.length && !busy && !error" class="empty-state"><mat-icon>search</mat-icon><h3>{{searched ? 'No results' : 'Search videos'}}</h3><p>{{searched ? 'Try another description, image, or video.' : 'Enter a description or choose an image or video.'}}</p></mat-card>
+
+  <mat-accordion class="settings-panel"><mat-expansion-panel>
+    <mat-expansion-panel-header><mat-panel-title><mat-icon>tune</mat-icon>Collection settings</mat-panel-title><mat-panel-description>Demo or Vitrivr engine</mat-panel-description></mat-expansion-panel-header>
+    <form (ngSubmit)="saveSettings()">
+      <mat-form-field appearance="outline"><mat-label>Search collection</mat-label><mat-select name="source" [(ngModel)]="draft.source"><mat-option value="demo">Bundled MP4 demo</mat-option><mat-option value="vitrivr">Vitrivr engine</mat-option></mat-select></mat-form-field>
+      <p *ngIf="draft.source === 'demo'" class="hint">2 demo videos. Text search uses captions. Image and video search compare frames.</p>
+      <div *ngIf="draft.source === 'vitrivr'" class="settings-grid">
+        <mat-form-field appearance="outline"><mat-label>API base URL</mat-label><input matInput name="api" [(ngModel)]="draft.apiBaseUrl" placeholder="http://localhost:7070"></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Collection / schema</mat-label><input matInput name="collection" [(ngModel)]="draft.collection"></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>API query format</mat-label><mat-select name="dialect" [(ngModel)]="draft.queryDialect"><mat-option value="legacy">Original engine (existing client)</mat-option><mat-option value="current">Current engine (factory operators)</mat-option></mat-select></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>CLIP field</mat-label><input matInput name="field" [(ngModel)]="draft.clipField"></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Backend time unit</mat-label><mat-select name="timeUnit" [(ngModel)]="draft.timeUnit"><mat-option value="nanoseconds">Nanoseconds</mat-option><mat-option value="milliseconds">Milliseconds</mat-option><mat-option value="seconds">Seconds</mat-option></mat-select></mat-form-field>
+        <mat-form-field appearance="outline" class="wide"><mat-label>MP4 URL template</mat-label><input matInput name="media" [(ngModel)]="draft.mediaUrlTemplate"></mat-form-field>
+        <mat-form-field appearance="outline" class="wide"><mat-label>Thumbnail URL template</mat-label><input matInput name="thumbnails" [(ngModel)]="draft.thumbnailUrlTemplate"></mat-form-field>
+        <p class="wide hint">Supported placeholders: &#123;collection&#125;, &#123;filename&#125;, &#123;path&#125;, &#123;videoId&#125;, &#123;segmentId&#125;, &#123;prefix1&#125;, &#123;prefix2&#125;. Keep the original MP4 filename, including dots.</p>
+      </div>
+      <div class="settings-actions"><button mat-flat-button color="primary" type="submit" [disabled]="busy">Save settings</button><button mat-stroked-button type="button" (click)="checkConnection()" [disabled]="checking">{{checking ? 'Checking…' : 'Check connection'}}</button></div>
+      <p *ngIf="settingsMessage" role="status">{{settingsMessage}}</p>
+    </form>
+  </mat-expansion-panel></mat-accordion>
+</main>
