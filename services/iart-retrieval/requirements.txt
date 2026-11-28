@@ -1,0 +1,4 @@
+-r ../iart-comparison/reference_requirements.txt
+ftfy==5.9
+regex==2024.11.6
+wcwidth==0.2.13

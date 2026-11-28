@@ -1,0 +1,45 @@
+{
+  "schema": "iart_retrieval",
+  "context": {
+    "contentFactory": "InMemoryContentFactory",
+    "resolvers": []
+  },
+  "operators": {
+    "enumerator": {
+      "factory": "FileSystemEnumerator",
+      "parameters": {
+        "path": "D:/vitrivr-iart/retrieval/images",
+        "depth": "3",
+        "mediaTypes": "IMAGE"
+      }
+    },
+    "persist": {
+      "factory": "PersistRetrievableTransformer"
+    },
+    "source": {
+      "field": "file"
+    },
+    "iartclip": {
+      "field": "iartclip"
+    }
+  },
+  "operations": {
+    "enumerator": {
+      "operator": "enumerator"
+    },
+    "persist": {
+      "operator": "persist",
+      "inputs": ["enumerator"]
+    },
+    "source": {
+      "operator": "source",
+      "inputs": ["persist"]
+    },
+    "iartclip": {
+      "operator": "iartclip",
+      "inputs": ["source"]
+    }
+  },
+  "output": ["iartclip"],
+  "mergeType": "MERGE"
+}
