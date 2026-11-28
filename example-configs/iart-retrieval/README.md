@@ -24,7 +24,7 @@ configuration on D: without modifying this template. It must use exactly the
 same collection in the independent original reference and vitrivr comparison.
 
 The example uses schema `iart_retrieval`, PostgreSQL's existing local demo
-credentials and an engine API on port 7071. Runtime tests may select a free port
+credentials and an engine API on port 7073. Runtime tests may select a free port
 and a fresh schema to preserve existing data. Do not reset an existing schema.
 The original tagging PostgreSQL schema and comparison demo remain independent.
 

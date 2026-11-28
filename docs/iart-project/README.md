@@ -1,5 +1,7 @@
 # iART-on-vitrivr project documentation
 
+[Current university-team integration](../iart-team-integration.md) records the November 28 combined branch, preservation checks and observed tests.
+
 This is the central documentation index for the university project's original
 iART tagging and semantic Text-to-Image Search work. The active milestone is
 **M1: basic Text-to-Image Search, due December 1, 2026**. Image-to-Image Search

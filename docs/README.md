@@ -1,5 +1,7 @@
 # Project documentation
 
+[Current university-team integration](iart-team-integration.md) records the November 28 combined branch, preservation checks and observed tests.
+
 The central index for the iART-on-vitrivr image tagging and Text-to-Image
 Search project is [iART project documentation](iart-project/README.md).
 It links the architecture, chronological development log, structured issue
