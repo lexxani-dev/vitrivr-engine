@@ -1,0 +1,28 @@
+{
+  "revision": "4e918250230594c7c09f26ab96cd664b7a392870",
+  "normalization": "CRLF to LF only",
+  "files": {
+    "config.json": "7abf3b871aaef300660b697e836dcdbb3c5b46683c7e29bfe883c1dad1ffafdd",
+    "src/iart_indexer/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/iart_indexer/indexer_pb2.py": "d30dfea47add893930ada6d3f26e90c2cc10c2d316c4a519f008368ee2e49311",
+    "src/iart_indexer/plugins/__init__.py": "57c862464c93328b0548b125ce31c1cde455844d0614e68b51b638234e3bad7f",
+    "src/iart_indexer/plugins/manager.py": "f97cba3fabdec69cb7c816b5ff6eb8072b8f7b144a3db5914790daf631651c73",
+    "src/iart_indexer/plugins/plugin.py": "4d1ee7f7b5f2b321ba292bd096c93a2b0a1648b0809269ef7ba0a2595206f1af",
+    "src/iart_indexer/plugins/classifier_plugin.py": "e53e3fb4e77580f885bccd4be3e37f5a82e9dcb27b36b1500071b01b4cef5421",
+    "src/iart_indexer/plugins/feature_plugin.py": "e5b764768026d21fd9516ab47a69dae50de978cdb262e6c9395af5a4d2fa1ee7",
+    "src/iart_indexer/plugins/mapping_plugin.py": "2764796336d8ee4ab767b36d1cf5ec911ecae510263485ca6d0afaddc70f2d37",
+    "src/iart_indexer/plugins/indexer_plugin.py": "f6302d1e310eeaeacdce897cacf6cd13d8f3d163ef90a6b3d2959362a73ec9db",
+    "src/iart_indexer/plugins/image_text_plugin.py": "0c2b587fa847b1902033362ebaef8cf70304c60c5ce3a0b3721dda52a891bb13",
+    "src/iart_indexer/utils/__init__.py": "2b1b1cf575a4beb390c2cd43628ff032ab8ad3d25510d13db3a7b98e327c87a1",
+    "src/iart_indexer/utils/image.py": "f9b42ae8b0385ff53f10b935dd87bebbf713b9b16e776869f0f64e54d8d269d5",
+    "src/iart_indexer/utils/proto.py": "e8e879b6cd9f2db156eff52c81850b60a6b170e1ce78340d41e432ab506dfdd3",
+    "src/iart_indexer/utils/database.py": "99aac72dd6a0f1edfc3645534b330ce5e5c7a05cabef8aea35b4c9d8724305b2",
+    "src/iart_indexer/utils/download.py": "9f299184f54d4889230f8c084bd2328d9fa6f106997e9d57cca164861e8864df",
+    "src/iart_indexer/plugins/classifier/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/iart_indexer/plugins/classifier/iconclass_clip.py": "998f9032774b965411f1aee8f6a8caaaff2f0f7cd666068da3ceb07215fdcf24",
+    "src/iart_indexer/plugins/classifier/iconclass_lstm.py": "fa70d0a72918a749a8b5322e6566c92f2898598e90cdaf6586cb76264754f1fe",
+    "src/iart_indexer/plugins/classifier/kaggle_classifier.py": "ee4d9ad6e59a4f87584f3b2a6827bf0434b58704ef254985babb9304605865ce",
+    "src/iart_indexer/plugins/classifier/imet2020_resnet.py": "84f90795261459bf0002831c31ec9860bb7eae5aeaac6978f523f5dc167ea56f",
+    "src/iart_indexer/plugins/classifier/imagenet_resnet.py": "83f61c7444762d4b8dfcabae32a9fd95058dc4c138f8bba42863c7996d151d26"
+  }
+}

@@ -8,6 +8,7 @@ import org.vitrivr.engine.core.database.descriptor.DescriptorProvider
 import org.vitrivr.engine.core.model.descriptor.scalar.*
 import org.vitrivr.engine.core.model.descriptor.struct.AnyMapStructDescriptor
 import org.vitrivr.engine.core.model.descriptor.struct.LabelDescriptor
+import org.vitrivr.engine.core.model.descriptor.struct.IartLabelDescriptor
 import org.vitrivr.engine.core.model.descriptor.struct.metadata.MediaDimensionsDescriptor
 import org.vitrivr.engine.core.model.descriptor.struct.metadata.Rectangle2DMetadataDescriptor
 import org.vitrivr.engine.core.model.descriptor.struct.metadata.ShotBoundaryDescriptor
@@ -87,6 +88,7 @@ class PgVectorConnectionProvider: AbstractConnectionProvider() {
 
         /* Struct descriptor. */
         this.register(LabelDescriptor::class, StructDescriptorProvider)
+        this.register(IartLabelDescriptor::class, StructDescriptorProvider)
         this.register(FileSourceMetadataDescriptor::class, StructDescriptorProvider)
         this.register(VideoSourceMetadataDescriptor::class, StructDescriptorProvider)
         this.register(TemporalMetadataDescriptor::class, StructDescriptorProvider)

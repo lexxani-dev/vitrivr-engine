@@ -1,0 +1,62 @@
+{
+  "schema": "iart_art",
+  "context": {
+    "contentFactory": "InMemoryContentFactory",
+    "resolvers": []
+  },
+  "operators": {
+    "enumerator": {
+      "factory": "FileSystemEnumerator",
+      "parameters": {
+        "path": "C:/vitrivr/vitrivr-engine/example/demo-images",
+        "depth": "3",
+        "mediaTypes": "IMAGE"
+      }
+    },
+    "decoder": {
+      "factory": "ImageDecoder"
+    },
+    "persist": {
+      "factory": "PersistRetrievableTransformer"
+    },
+    "source": {
+      "field": "file"
+    },
+    "iarttags": {
+      "field": "iarttags"
+    }
+  },
+  "operations": {
+    "enumerator": {
+      "operator": "enumerator"
+    },
+    "decoder": {
+      "operator": "decoder",
+      "inputs": [
+        "enumerator"
+      ]
+    },
+    "persist": {
+      "operator": "persist",
+      "inputs": [
+        "decoder"
+      ]
+    },
+    "source": {
+      "operator": "source",
+      "inputs": [
+        "persist"
+      ]
+    },
+    "iarttags": {
+      "operator": "iarttags",
+      "inputs": [
+        "source"
+      ]
+    }
+  },
+  "output": [
+    "iarttags"
+  ],
+  "mergeType": "MERGE"
+}
