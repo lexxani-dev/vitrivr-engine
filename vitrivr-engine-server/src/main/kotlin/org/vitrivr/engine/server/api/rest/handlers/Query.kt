@@ -7,6 +7,7 @@ import io.javalin.http.bodyAsClass
 import io.javalin.openapi.*
 import org.vitrivr.engine.core.config.pipeline.execution.ExecutionServer
 import org.vitrivr.engine.core.model.metamodel.Schema
+import org.vitrivr.engine.module.features.feature.external.implementations.clip.InvalidCLIPTextInputException
 import org.vitrivr.engine.query.model.api.InformationNeedDescription
 import org.vitrivr.engine.query.model.api.result.QueryResult
 import org.vitrivr.engine.query.parsing.QueryParser
@@ -41,7 +42,11 @@ fun executeQuery(ctx: Context, schema: Schema, executor: ExecutionServer) {
         }
 
         /* Obtain query parser. */
-        val operator = QueryParser(schema).parse(informationNeed)
+        val operator = try {
+            QueryParser(schema).parse(informationNeed)
+        } catch (e: InvalidCLIPTextInputException) {
+            throw ErrorStatusException(400, e.message ?: "CLIP text input must not be blank.")
+        }
 
         /* Execute query. */
         val results = executor.query(operator)

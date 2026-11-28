@@ -183,6 +183,11 @@ class CLIP : ExternalAnalyser<ContentElement<*>, FloatVectorDescriptor>() {
      * @throws [UnsupportedOperationException], if this [CLIP] does not support the creation of an [Retriever] instance.
      */
     override fun newRetrieverForContent(field: Schema.Field<ContentElement<*>, FloatVectorDescriptor>, content: Map<String, ContentElement<*>>, context: Context): DenseRetriever<ContentElement<*>> {
+        // Python str.strip() also treats NEXT LINE (U+0085) as whitespace.
+        // Keep the upstream rejection policy without transforming valid text.
+        if (content.values.filterIsInstance<TextContent>().any { text -> text.text.all { it.isWhitespace() || it == '\u0085' } }) {
+            throw InvalidCLIPTextInputException()
+        }
         val host = field.parameters[HOST_PARAMETER_NAME] ?: HOST_PARAMETER_DEFAULT
 
         /* Extract vectors from content. */
