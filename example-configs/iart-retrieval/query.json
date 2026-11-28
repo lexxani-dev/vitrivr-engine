@@ -1,0 +1,20 @@
+{
+  "inputs": {
+    "text": {
+      "type": "TEXT",
+      "data": "a man behind a white piano"
+    }
+  },
+  "operations": {
+    "iartclip": {
+      "field": "iartclip",
+      "inputs": {
+        "text": "text"
+      },
+      "parameters": {
+        "limit": "10"
+      }
+    }
+  },
+  "output": "iartclip"
+}

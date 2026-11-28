@@ -21,6 +21,9 @@ import org.vitrivr.engine.core.model.types.Value
 import org.vitrivr.engine.core.operators.Operator
 import org.vitrivr.engine.core.operators.ingest.Extractor
 import org.vitrivr.engine.core.operators.retrieve.Retriever
+import org.vitrivr.engine.core.source.MediaType
+import org.vitrivr.engine.core.source.Source
+import org.vitrivr.engine.core.source.file.FileSource
 import org.vitrivr.engine.module.features.feature.external.ExternalAnalyser
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
@@ -35,6 +38,40 @@ import java.util.*
 class CLIP : ExternalAnalyser<ContentElement<*>, FloatVectorDescriptor>() {
 
     companion object {
+        /** Image transport is opt-in; existing CLIP fields retain their decoded-content behavior. */
+        const val IMAGE_INPUT_PARAMETER_NAME = "imageInput"
+
+        /** Values accepted for [IMAGE_INPUT_PARAMETER_NAME]. */
+        enum class ImageInput(val value: String) {
+            CONTENT("content"),
+            SOURCE("source");
+
+            companion object {
+                fun parse(value: String?): ImageInput =
+                    entries.firstOrNull { it.value == (value ?: CONTENT.value) }
+                        ?: throw IllegalArgumentException("Unknown CLIP imageInput '$value'; expected 'content' or 'source'.")
+            }
+        }
+
+        /**
+         * Sends an original, whole-image source to a compatible external decoder.
+         *
+         * No Java image decoding or re-encoding takes place. In particular, ICC
+         * metadata and compressed pixels remain available to the original iART
+         * imageio/Pillow decoder. This is for explicitly configured source-image
+         * ingestion, not transformed content or video frames.
+         */
+        fun analyseSource(source: Source, hostname: String): FloatVectorDescriptor {
+            require(source.type == MediaType.IMAGE) { "CLIP source input must be an image source." }
+            val bytes = source.newInputStream().use { it.readBytes() }
+            require(bytes.isNotEmpty()) { "CLIP image source is empty." }
+            val mime = (source as? FileSource)?.mimeType?.mimeType ?: "image/octet-stream"
+            val dataUrl = "data:$mime;base64,${Base64.getEncoder().encodeToString(bytes)}"
+            val requestBody = URLEncoder.encode(dataUrl, StandardCharsets.UTF_8.toString())
+            return httpRequest<FloatVectorDescriptor>("$hostname/extract/clip_image", "data=$requestBody")
+                ?: throw IllegalArgumentException("Failed to generate CLIP descriptor from original image source.")
+        }
+
         /**
          * Requests the CLIP feature descriptor for the given [ContentElement].
          *
@@ -86,7 +123,8 @@ class CLIP : ExternalAnalyser<ContentElement<*>, FloatVectorDescriptor>() {
         context: Context
     ): CLIPExtractor {
         val host: String = field.parameters[HOST_PARAMETER_NAME] ?: HOST_PARAMETER_DEFAULT
-        return CLIPExtractor(input, this, field, host)
+        val imageInput = ImageInput.parse(field.parameters[IMAGE_INPUT_PARAMETER_NAME])
+        return CLIPExtractor(input, this, field, host, imageInput)
     }
 
     /**
@@ -105,7 +143,8 @@ class CLIP : ExternalAnalyser<ContentElement<*>, FloatVectorDescriptor>() {
         context: Context
     ): CLIPExtractor {
         val host: String = context.getProperty(name,HOST_PARAMETER_NAME) ?: HOST_PARAMETER_DEFAULT
-        return CLIPExtractor(input, this, name, host)
+        val imageInput = ImageInput.parse(context.getProperty(name, IMAGE_INPUT_PARAMETER_NAME))
+        return CLIPExtractor(input, this, name, host, imageInput)
     }
 
     /**
@@ -144,6 +183,11 @@ class CLIP : ExternalAnalyser<ContentElement<*>, FloatVectorDescriptor>() {
      * @throws [UnsupportedOperationException], if this [CLIP] does not support the creation of an [Retriever] instance.
      */
     override fun newRetrieverForContent(field: Schema.Field<ContentElement<*>, FloatVectorDescriptor>, content: Map<String, ContentElement<*>>, context: Context): DenseRetriever<ContentElement<*>> {
+        // Python str.strip() also treats NEXT LINE (U+0085) as whitespace.
+        // Keep the upstream rejection policy without transforming valid text.
+        if (content.values.filterIsInstance<TextContent>().any { text -> text.text.all { it.isWhitespace() || it == '\u0085' } }) {
+            throw InvalidCLIPTextInputException()
+        }
         val host = field.parameters[HOST_PARAMETER_NAME] ?: HOST_PARAMETER_DEFAULT
 
         /* Extract vectors from content. */

@@ -1,0 +1,104 @@
+{
+  "collection_id": "iart-m1-local-12",
+  "indexer_revision": "4e918250230594c7c09f26ab96cd664b7a392870",
+  "description": "Bounded semantic retrieval collection: the eight preserved tagging images, three existing art images relevant to the sentence queries, and one existing piano-keyboard image.",
+  "notes": [
+    "Both systems must use the identical twelve image files and their verified hashes.",
+    "Descriptions are inspection metadata only; they must not be supplied to the embedding encoders or used to determine semantic ranking.",
+    "No verified image of a man behind a white piano is present in the inspected local collection. The keyboard image is a partial piano example, not evidence that the complete manual query scene is available.",
+    "This collection does not change the preserved eight-image tagging evaluation or constitute a fifty-image evaluation."
+  ],
+  "queries": [
+    "a man behind a white piano",
+    "a woman holding a child",
+    "a painting of a religious scene",
+    "a landscape with mountains and a river",
+    "an abstract geometric painting"
+  ],
+  "images": [
+    {
+      "id": "01",
+      "filename": "architecture_01.jpg",
+      "path": "C:/vitrivr/vitrivr-engine/example/demo-images/architecture/architecture_01.jpg",
+      "sha256": "bfb1e4795fe1fd2db5637fd9863ac0b1938ab882b8d011433b67db846374503a",
+      "description": "Battle mural with horse riders, soldiers, guns and smoke."
+    },
+    {
+      "id": "02",
+      "filename": "architecture_02.jpg",
+      "path": "C:/vitrivr/vitrivr-engine/example/demo-images/architecture/architecture_02.jpg",
+      "sha256": "1986d3b7d72a2524df1319a33ce69976e7c96881ef8be8db83291969c740afee",
+      "description": "Studio still life with sculptural bust and torso, palette, brushes and drawing sheets."
+    },
+    {
+      "id": "03",
+      "filename": "architecture_03.jpg",
+      "path": "C:/vitrivr/vitrivr-engine/example/demo-images/architecture/architecture_03.jpg",
+      "sha256": "46ad102cfb06cce156d845ab4ff4d5e231c262a8272d4fa0bb16e9f8a8869b28",
+      "description": "Painting of children presenting an architectural drawing."
+    },
+    {
+      "id": "04",
+      "filename": "portraits_01.jpg",
+      "path": "C:/vitrivr/vitrivr-engine/example/demo-images/portraits/portraits_01.jpg",
+      "sha256": "078de5ce2bc04053ca05b20f92ede0ad7bcf205a6b44798417c0d529ac138b25",
+      "description": "Framed portrait of a seated woman holding an open book."
+    },
+    {
+      "id": "05",
+      "filename": "landscapes_01.jpg",
+      "path": "C:/vitrivr/vitrivr-engine/example/demo-images/landscapes/landscapes_01.jpg",
+      "sha256": "f80167425af991d4a6330973ae21116f2f2eb4091d930b3e9b6f4fff53d981f6",
+      "description": "Abstract painting with yellow/orange, dark and pale geometric brushwork."
+    },
+    {
+      "id": "06",
+      "filename": "religious_01.jpg",
+      "path": "C:/vitrivr/vitrivr-engine/example/demo-images/religious/religious_01.jpg",
+      "sha256": "6611a121b3882f50d584c5e776538ed4dd7e48afabb693d9d1ae64807b0edf21",
+      "description": "Photograph of Christian religious icons displayed on a wall."
+    },
+    {
+      "id": "07",
+      "filename": "still_life_01.jpg",
+      "path": "C:/vitrivr/vitrivr-engine/example/demo-images/still_life/still_life_01.jpg",
+      "sha256": "ea1d41b9478c129591dfa3d71a954fffb53021aa78f0432853a4d297656ab180",
+      "description": "Cubist still life with bottles, glasses, a fan and an open book."
+    },
+    {
+      "id": "08",
+      "filename": "0008b9eed914318f95351ec4fb5c37d9.jpg",
+      "path": "C:/vitrivr/vitrivr-engine/example/demo-images/iart-demo-10/0008b9eed914318f95351ec4fb5c37d9.jpg",
+      "sha256": "d9c86b1538f5737117e9d3fdf6f8263307a97e791fd7999543b11dea7d66d788",
+      "description": "Landscape painting of a stone bridge across a river with boats."
+    },
+    {
+      "id": "09",
+      "filename": "religious_03.jpg",
+      "path": "C:/vitrivr/vitrivr-engine/example/demo-images/religious/religious_03.jpg",
+      "sha256": "0f9cedc3bce913c370bbe56c9b7a05027d99aef510c627caf6929c5d51df16c1",
+      "description": "Religious painting with a seated woman holding an infant, surrounding figures and angels."
+    },
+    {
+      "id": "10",
+      "filename": "landscapes_03.jpg",
+      "path": "C:/vitrivr/vitrivr-engine/example/demo-images/landscapes/landscapes_03.jpg",
+      "sha256": "c220520e717cfd3e64dcde8ca7678877cab718f85118ebc99cd291a9ef7898c5",
+      "description": "Panoramic monochrome landscape with mountains, water and small buildings."
+    },
+    {
+      "id": "11",
+      "filename": "architecture_05.jpg",
+      "path": "C:/vitrivr/vitrivr-engine/example/demo-images/architecture/architecture_05.jpg",
+      "sha256": "c04876bfe760410896c168cda9c4f611aaa4273e6e7197422c730c3bcf99de55",
+      "description": "Abstract geometric painting with colored triangles, rectangles and circles."
+    },
+    {
+      "id": "12",
+      "filename": "wp12890197-playing-piano-wallpapers.png",
+      "path": "C:/vitrivr/vitrivr-engine/example/media/wp12890197-playing-piano-wallpapers.png",
+      "sha256": "13e2f30cc717521ee5944ba17d861b263b7e5d389487c093582ca7836f8fffa4",
+      "description": "Close-up photograph of a piano keyboard under white cloth. No person is visible."
+    }
+  ]
+}

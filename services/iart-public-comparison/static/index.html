@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Public iART · Shared-collection comparison</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header><a class="brand" href="/">iART <span>×</span> vitrivr</a><span class="local-label">Local evaluation</span></header>
+  <main>
+    <section class="intro">
+      <p class="eyebrow">Public results, original images</p>
+      <h1>One query.<br><span>Three views of retrieval.</span></h1>
+      <p class="intro-copy">Inspect the public iART response beside an independent original-model reference and vitrivr, with image identities and collection scope kept explicit.</p>
+      <div class="metrics" id="metrics" aria-live="polite"><span>Loading evaluation provenance…</span></div>
+    </section>
+    <aside class="scope-notice"><strong>Different collections.</strong> Public iART ranks its service collection. Only the two local systems search the same bounded shared subset. Matching local results do not establish full public-collection ranking equivalence.</aside>
+    <section class="search-panel" aria-label="Public and local semantic search">
+      <form id="search-form" role="search">
+        <label for="query">Complete-sentence semantic query</label>
+        <div class="search-row"><input id="query" type="search" autocomplete="off" placeholder="Describe an image in a complete sentence…" required><button id="search-button" type="submit">Compare search</button></div>
+      </form>
+      <p>Search submits the same sentence to the configured systems. It does not match classifier tags, reorder results, or download additional images automatically.</p>
+      <p id="search-status" class="search-status" role="status"></p>
+    </section>
+    <section class="run-panel"><div class="run-heading"><h2>Capture and shared collection</h2><span class="badge" id="local-equivalence">Local equivalence not assessed</span></div><div id="capture-summary"></div><details><summary>Settings, selection rule and provenance</summary><pre id="provenance"></pre></details></section>
+    <aside id="run-notes" class="notes" hidden></aside>
+    <p id="load-error" class="error" role="alert" hidden></p>
+    <section class="comparison" aria-label="Three-way retrieval results">
+      <section class="system-column" aria-labelledby="public-title"><div class="column-header"><p class="eyebrow">Public service capture</p><h2 id="public-title">Public iART</h2><p id="public-scope">Returned candidates from the public service</p><span id="public-count" class="count">—</span><label class="view-filter"><input id="shared-only" type="checkbox" checked> Show only shared images in public response</label></div><div id="public-results" class="results"></div></section>
+      <section class="system-column" aria-labelledby="local-original-title"><div class="column-header"><p class="eyebrow">Independent original runtime</p><h2 id="local-original-title">Local original iART</h2><p>Exact shared subset · original model outputs</p><span id="local-original-count" class="count">—</span></div><div id="local-original-results" class="results"></div></section>
+      <section class="system-column" aria-labelledby="vitrivr-title"><div class="column-header"><p class="eyebrow">Implementation under test</p><h2 id="vitrivr-title">vitrivr</h2><p>Exact shared subset · PostgreSQL retrieval</p><span id="vitrivr-count" class="count">—</span></div><div id="vitrivr-results" class="results"></div></section>
+    </section>
+  </main>
+  <footer><span>Original models and ranking behavior retained</span><a href="http://127.0.0.1:5090">Preserved tagging and 12-image demo</a></footer>
+  <dialog id="image-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-top"><span class="eyebrow">Image identity and retrieval evidence</span><button id="close-dialog" class="close-button" aria-label="Close image inspection">×</button></div>
+    <div class="image-overview"><div class="inspection-picture" id="inspection-picture"></div><div><p class="eyebrow" id="inspection-id"></p><h2 id="dialog-title"></h2><p id="inspection-creator"></p><p id="inspection-query"></p><div id="inspection-badges" class="badges"></div><div id="inspection-links" class="links"></div><p id="inspection-rights" class="small-copy"></p></div></div>
+    <div class="rank-table-wrap"><table><thead><tr><th>System</th><th>Collection scope</th><th>Returned rank</th><th>Recorded score</th><th>Score meaning</th></tr></thead><tbody id="score-rows"></tbody></table></div>
+    <p class="table-note">Ranks are preserved from each response. Public and local ranks have different collection scopes. A missing public result may simply be outside the captured candidates.</p>
+    <details><summary>Metadata and provenance for this image</summary><pre id="image-metadata"></pre></details>
+  </dialog>
+</body>
+</html>

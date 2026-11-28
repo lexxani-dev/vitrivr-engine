@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>iART × vitrivr · Local comparison</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="wordmark" href="/" aria-label="iART and vitrivr comparison home"><span class="mark">i</span> iART <span class="times">×</span> vitrivr</a>
+    <span class="local-label"><span class="status-dot"></span> Local comparison</span>
+  </header>
+  <main>
+    <section class="intro">
+      <div>
+        <p class="eyebrow">Original methods, compared</p>
+        <h1>The same art.<br><span>Two implementations.</span></h1>
+        <p class="intro-copy" id="intro-copy">Inspect original iART predictions beside the descriptors persisted by vitrivr. Compare labels, scores and emitted order across all five classifiers.</p>
+      </div>
+      <div class="run-summary" id="run-summary" aria-live="polite"><span class="skeleton-text">Loading comparison data…</span></div>
+    </section>
+
+    <section class="search-panel" aria-labelledby="search-label">
+      <div class="mode-row" role="group" aria-label="Search mode"><button type="button" class="mode active" id="tag-mode" aria-pressed="true">Tag &amp; metadata search</button><button type="button" class="mode disabled" id="semantic-mode" aria-pressed="false" disabled title="Checking the compatible original CLIP retrieval service.">Semantic retrieval: checking…</button></div>
+      <form id="search-form" role="search">
+        <label id="search-label" class="sr-only" for="query">Search labels and metadata in both systems</label>
+        <div class="search-field"><span aria-hidden="true">⌕</span><input id="query" type="search" placeholder="Search tags, e.g. abstract, battle, landscape…" autocomplete="off"><button type="button" id="clear-query" aria-label="Clear search" hidden>×</button></div>
+        <label class="classifier-filter"><span class="sr-only">Filter classifier</span><select id="classifier"><option value="">All five classifiers</option></select></label>
+        <button class="search-submit" id="semantic-submit" type="submit" hidden>Search</button>
+      </form>
+      <datalist id="semantic-examples"></datalist>
+      <p class="search-explanation" id="search-explanation">Literal, case-insensitive search over labels and metadata. All search words must match. Each side searches its own outputs. Images are ordered by filename; classifier scores are not merged into a retrieval score.</p>
+      <p id="semantic-status" class="semantic-status" aria-live="polite" hidden></p>
+    </section>
+
+    <aside id="run-notice" class="notice" hidden></aside>
+    <section id="comparison" class="comparison" aria-label="Side-by-side search results">
+      <section class="system-column" aria-labelledby="original-title">
+        <div class="column-heading"><div><div class="system-kicker">Independent reference</div><h2 id="original-title">Original iART</h2><p id="original-runtime" class="runtime">Checking reference…</p></div><span class="result-count" id="original-count">—</span></div>
+        <div id="original-results" class="results-grid" aria-live="polite"></div>
+      </section>
+      <section class="system-column" aria-labelledby="vitrivr-title">
+        <div class="column-heading"><div><div class="system-kicker">Implementation under test</div><h2 id="vitrivr-title">vitrivr</h2><p id="vitrivr-runtime" class="runtime">PostgreSQL descriptors</p></div><span class="result-count" id="vitrivr-count">—</span></div>
+        <div id="vitrivr-results" class="results-grid" aria-live="polite"></div>
+      </section>
+    </section>
+    <section class="provenance"><h2>What this comparison establishes</h2><p id="provenance-copy">Matching predictions demonstrate reproduction of the original models, including incorrect predictions. Tag search is a lexical inspection tool, not semantic text-to-image retrieval. Semantic ranking requires matching original CLIP image and text encoders on both sides.</p><details><summary>Runtime, tolerances and provenance</summary><dl id="provenance-details"></dl></details></section>
+    <p id="load-error" class="error-state" role="alert" hidden></p>
+  </main>
+  <footer><span id="collection-footer">Eight-image tagging validation · No model tuning</span><span>Everything stays local</span></footer>
+
+  <dialog id="image-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-topbar"><span class="eyebrow">Classifier inspection</span><button id="close-dialog" class="icon-button" aria-label="Close image inspection">×</button></div>
+    <div class="image-overview"><a id="full-image-link" target="_blank" rel="noopener" title="Open the complete image"><img id="inspection-image" alt=""></a><div><p class="image-position" id="inspection-position"></p><h2 id="dialog-title"></h2><p class="inspection-summary" id="inspection-summary"></p><div id="inspection-badges" class="badges"></div><p class="small-copy">Full original labels and persisted confidence values are shown below. A correct reproduction can share a semantically incorrect prediction.</p></div></div>
+    <div class="inspection-controls"><div class="legend"><span><i class="legend-score"></i> Score differs</span><span><i class="legend-order"></i> Emitted order differs</span><span><i class="legend-missing"></i> Original only</span><span><i class="legend-additional"></i> vitrivr only</span></div><label>Display order <select id="display-order"><option value="emitted">Original emitted position</option><option value="score">Descending score</option></select></label></div>
+    <p class="ordering-note">Position numbers always refer to each classifier’s emitted order. The descending-score option changes this display only.</p>
+    <div id="classifier-details"></div>
+  </dialog>
+  <dialog id="semantic-dialog" aria-labelledby="semantic-dialog-title">
+    <div class="dialog-topbar"><span class="eyebrow">Semantic retrieval inspection</span><button id="close-semantic-dialog" class="icon-button" aria-label="Close semantic image inspection">×</button></div>
+    <div class="image-overview"><a id="semantic-full-image" target="_blank" rel="noopener" title="Open the complete image"><img id="semantic-inspection-image" alt=""></a><div><p class="image-position" id="semantic-inspection-query"></p><h2 id="semantic-dialog-title"></h2><p class="inspection-summary">Results use the complete query sentence and compatible original CLIP image/text embeddings. Classifier labels and filenames are not semantic query inputs.</p><div id="semantic-inspection-badges" class="badges"></div></div></div>
+    <div class="semantic-score-table"><table><thead><tr><th>System</th><th>Result rank</th><th>Cosine similarity</th></tr></thead><tbody id="semantic-score-rows"></tbody></table><p id="semantic-score-note" class="small-copy"></p></div>
+  </dialog>
+</body>
+</html>
