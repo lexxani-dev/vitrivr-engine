@@ -39,3 +39,22 @@ openapi
 thumbnails*
 
 vitrivr-json/
+
+# Local iART execution assets and private evaluation inputs (source-only publication).
+/example/
+/instance/
+/models/
+/sources/
+/cache/
+/venv/
+/reference-venv/
+/*.docx
+/*.pdf
+/~$*
+*.backup
+*.dump
+*.bundle
+*.pt
+*.pth
+*.safetensors
+*.onnx
