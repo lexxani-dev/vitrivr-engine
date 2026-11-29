@@ -79,14 +79,16 @@ export class VideoLibraryService {
     if (settings.source === 'demo') return of(['Demo collection']);
     return this.http.get<unknown>(`${settings.apiBaseUrl.replace(/\/+$/, '')}/api/schema/list`).pipe(
       timeout(8000), map(response => {
+        
         let schemas: unknown = response;
         if (typeof response === 'object' && response !== null && 'schemas' in response) {
           schemas = response.schemas;
         }
-        if (!Array.isArray(response) || !response.every(name => typeof name === 'string')) {
+      
+        if (!Array.isArray(schemas) || !schemas.every(name => typeof name === 'string')) {
           throw new Error('The collection endpoint did not return a list of schema names. Check the API URL.');
         }
-        return response as string[];
+        return schemas as string[];
       }));
   }
 
