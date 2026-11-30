@@ -59,7 +59,7 @@ export function parseVideoMatches(result: EngineResult, settings: VideoSettings)
   const content = Array.from(byId.values());
   const divisor = settings.timeUnit === 'nanoseconds' ? 1e9 : settings.timeUnit === 'milliseconds' ? 1e3 : 1;
   const matches: VideoMatch[] = [];
-  for (const source of content.filter(item => item.type === 'source')) {
+  for (const source of content.filter(item => item.type === 'source' || item.type === 'SOURCE:VIDEO')) {
     const path = value(source, 'path');
     if (!path) continue;
     const name = path.replace(/\\/g, '/').split('/').pop() || source.id;
@@ -72,7 +72,7 @@ export function parseVideoMatches(result: EngineResult, settings: VideoSettings)
         visited.add(id);
         const item = byId.get(id);
         if (!item) continue;
-        if (item.type === 'segment' || item.type === '') {
+        if (item.type.toLowerCase() === 'segment' || item.type === '') {
           const startValue = value(item, 'start');
           const endValue = value(item, 'end');
           const start = Number(startValue) / divisor;
