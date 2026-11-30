@@ -47,3 +47,11 @@ services:
       - ./example-configs/docker/video-ingest.json:/app/configs/video-ingest.json
       - ./sandbox/thumbnails:/app/sandbox/thumbnails
       - ./sandbox/media:/app/sandbox/media
+
+  media-server:
+    image: nginx:alpine
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./sandbox/media:/usr/share/nginx/html/media:ro
+      - ./sandbox/thumbnails:/usr/share/nginx/html/thumbnails:ro
