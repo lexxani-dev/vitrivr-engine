@@ -12,6 +12,7 @@ import org.vitrivr.engine.core.model.descriptor.Descriptor
 import org.vitrivr.engine.core.model.metamodel.Analyser
 import org.vitrivr.engine.core.model.metamodel.Schema
 import org.vitrivr.engine.core.model.retrievable.Retrievable
+import org.vitrivr.engine.core.model.retrievable.TerminalRetrievable
 import org.vitrivr.engine.core.model.retrievable.attributes.DescriptorAuthorAttribute
 import org.vitrivr.engine.core.operators.Operator
 import org.vitrivr.engine.core.operators.ingest.Extractor
@@ -79,7 +80,14 @@ abstract class AbstractBatchedExtractor<C : ContentElement<*>, D : Descriptor<*>
     final override fun toFlow(scope: CoroutineScope): Flow<Retrievable> = channelFlow {
         val batch = mutableListOf<Retrievable>()
         this@AbstractBatchedExtractor.input.toFlow(scope).collect { retrievable ->
-            if (this@AbstractBatchedExtractor.matches(retrievable)) {
+            if (retrievable == TerminalRetrievable) {
+                /* Downstream sinks stop at terminal, so persist and emit the tail first. */
+                if (batch.isNotEmpty()) {
+                    extractBatchAndAppend(batch).forEach { send(it) }
+                    batch.clear()
+                }
+                send(retrievable)
+            } else if (this@AbstractBatchedExtractor.matches(retrievable)) {
                 batch.add(retrievable)
             } else {
                 send(retrievable)
