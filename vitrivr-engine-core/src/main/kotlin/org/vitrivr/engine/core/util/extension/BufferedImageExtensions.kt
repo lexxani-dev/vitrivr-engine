@@ -2,6 +2,7 @@ package org.vitrivr.engine.core.util.extension
 
 import java.awt.image.BufferedImage
 import java.io.ByteArrayInputStream
+import java.io.IOException
 import java.util.*
 import javax.imageio.ImageIO
 
@@ -15,6 +16,15 @@ fun BufferedImage.setRGBArray(array: IntArray) = this.setRGB(0, 0, this.width, t
  */
 fun BufferedImage(dataUrl: String) : BufferedImage {
     val base64 = dataUrl.substringAfter("base64,")
-    val bytes = Base64.getDecoder().decode(base64)
-    return ImageIO.read(ByteArrayInputStream(bytes))
+    val bytes = try {
+        Base64.getDecoder().decode(base64)
+    } catch (e: IllegalArgumentException) {
+        throw InvalidImageInputException("Invalid image input: malformed base64.", e)
+    }
+    val image = try {
+        ImageIO.read(ByteArrayInputStream(bytes))
+    } catch (e: IOException) {
+        throw InvalidImageInputException("Invalid image input: image bytes cannot be decoded.", e)
+    }
+    return image ?: throw InvalidImageInputException("Invalid image input: empty or unsupported image bytes.")
 }

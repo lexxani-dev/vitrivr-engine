@@ -7,6 +7,7 @@ import io.javalin.http.bodyAsClass
 import io.javalin.openapi.*
 import org.vitrivr.engine.core.config.pipeline.execution.ExecutionServer
 import org.vitrivr.engine.core.model.metamodel.Schema
+import org.vitrivr.engine.core.util.extension.InvalidImageInputException
 import org.vitrivr.engine.module.features.feature.external.implementations.clip.InvalidCLIPTextInputException
 import org.vitrivr.engine.query.model.api.InformationNeedDescription
 import org.vitrivr.engine.query.model.api.result.QueryResult
@@ -46,6 +47,8 @@ fun executeQuery(ctx: Context, schema: Schema, executor: ExecutionServer) {
             QueryParser(schema).parse(informationNeed)
         } catch (e: InvalidCLIPTextInputException) {
             throw ErrorStatusException(400, e.message ?: "CLIP text input must not be blank.")
+        } catch (e: InvalidImageInputException) {
+            throw ErrorStatusException(400, e.message ?: "Invalid image input.")
         }
 
         /* Execute query. */
