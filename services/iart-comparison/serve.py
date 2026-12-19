@@ -105,14 +105,18 @@ def compare(original, vitrivr):
     right_ranked = [right_to_left.get(position, -1) for position in sorted(range(len(right)), key=lambda position: -right[position]["score"])]
     same_labels = not missing and not additional
     provenance = all(original.get(key) == vitrivr.get(key) for key in ("classifier", "plugin", "version", "indexer_revision"))
+    equivalent = same_labels and not score_changes and provenance
+    same_order = same_labels and not order_changes
+    same_ranking = same_labels and left_ranked == right_ranked
     return {
         "original_count": len(left), "vitrivr_count": len(right),
         "same_labels": same_labels, "scores_within_tolerance": not score_changes,
         "provenance_equal": provenance,
-        "emitted_order_equal": same_labels and not order_changes,
-        "score_ranking_equal": same_labels and left_ranked == right_ranked,
+        "emitted_order_equal": same_order,
+        "score_ranking_equal": same_ranking,
         "identical_float32_scores": same_labels and bit_exact,
-        "equivalent": same_labels and not score_changes and provenance,
+        "equivalent": equivalent,
+        "strict_match": equivalent and same_order and same_ranking,
         "max_absolute_score_error": max_absolute,
         "max_relative_score_error": max_relative if math.isfinite(max_relative) else None,
         "missing_from_vitrivr": missing, "additional_in_vitrivr": additional,
@@ -131,7 +135,7 @@ def postgres(sql, definition, container):
     return json.loads(result.stdout)
 
 
-def validate_reference(reference):
+def validate_reference(reference, expected_images=None):
     if reference.get("complete") is not True:
         raise ValueError("Independent reference run must be complete before comparison")
     if reference.get("indexer_revision") != REVISION:
@@ -143,21 +147,44 @@ def validate_reference(reference):
         raise ValueError("Reference must record RedisAI version and immutable container image digest")
     if not runtime.get("source_files_verified") or set(runtime.get("model_info", {})) != set(CLASSIFIERS):
         raise ValueError("Reference must include verified source and all five RedisAI execution records")
+    images = reference.get("images")
+    if not isinstance(images, list) or not images:
+        raise ValueError("Independent reference must contain images")
+    if expected_images is not None and len(images) != expected_images:
+        raise ValueError("Reference image count differs from the vitrivr manifest")
     for name, values in runtime["model_info"].items():
         info = dict(zip(values[::2], values[1::2]))
-        if info.get("calls") != 8 or info.get("errors") != 0 or info.get("backend") != "TORCH" or info.get("device") != "cpu":
-            raise ValueError(f"Reference must prove eight successful original CPU model calls: {name}")
+        if info.get("calls") != len(images) or info.get("errors") != 0 or info.get("backend") != "TORCH" or info.get("device") != "cpu":
+            raise ValueError(f"Reference must prove {len(images)} successful original CPU model calls: {name}")
 
 
-def load_dataset(test_run, reference_path, inventory_path, container):
+def summarize(pairs):
+    """Count verified empty pairs separately, keeping one-sided omissions as failures."""
+    nonempty = [p for p in pairs if p["original_count"] or p["vitrivr_count"]]
+    return {
+        "strict_matches": sum(p["strict_match"] for p in pairs),
+        "both_empty": len(pairs) - len(nonempty),
+        "nonempty_pairs": len(nonempty),
+        "nonempty_strict_matches": sum(p["strict_match"] for p in nonempty),
+        "original_tags": sum(p["original_count"] for p in pairs),
+        "vitrivr_tags": sum(p["vitrivr_count"] for p in pairs),
+    }
+
+
+def load_dataset(test_run, reference_path, inventory_path, container, expected_images=None):
     manifest = read_json(test_run / "manifest.json")
     old_run = read_json(test_run / "results.json")
     reference = read_json(reference_path)
-    validate_reference(reference)
     if manifest["indexer_revision"] != REVISION or old_run["indexer_revision"] != REVISION:
         raise ValueError("The vitrivr run must use the same pinned original source")
-    if len(manifest["images"]) != 8 or len(reference["images"]) != 8:
-        raise ValueError("This demo is bounded to the eight existing test images")
+    image_count = len(manifest["images"])
+    if expected_images is not None and image_count != expected_images:
+        raise ValueError(f"Expected {expected_images} images, found {image_count}")
+    validate_reference(reference, image_count)
+    paths = {Path(entry["path"]).resolve() for entry in manifest["images"]}
+    previous = {Path(item["path"]).resolve(): item for item in old_run["images"]}
+    if len(paths) != image_count or len(old_run["images"]) != image_count or paths != previous.keys():
+        raise ValueError("Manifest and saved run must contain the same distinct image paths")
     inventory = read_json(inventory_path)
     assets = {item["path"].removeprefix("models/"): item["sha256"]
               for item in inventory["files"] if item["path"].startswith("models/")}
@@ -175,24 +202,28 @@ def load_dataset(test_run, reference_path, inventory_path, container):
         definition, container,
     )
     count = postgres(f"SELECT count(*) FROM {schema}.descriptor_iarttags", definition, container)
-    if len(files) != 8 or count != len(rows):
-        raise ValueError("Expected eight persisted files and no orphan tag descriptors")
+    by_path = {Path(item["path"]).resolve(): item for item in files}
+    if len(files) != image_count or by_path.keys() != paths or count != len(rows):
+        raise ValueError("Persisted files must match the manifest without orphan tag descriptors")
+    if len({item["retrievableid"] for item in files}) != image_count:
+        raise ValueError("Duplicate persisted image ID")
+    if any(item["retrievableid"] != previous[path]["retrievableid"] for path, item in by_path.items()):
+        raise ValueError("Persisted image ID differs from the saved run")
     stored = defaultdict(list)
     for row in rows:
         if row["source_revision"] != REVISION or row["classifier"] not in CLASSIFIERS:
             raise ValueError("Unexpected persisted descriptor provenance")
         stored[(Path(row["path"]).resolve(), row["classifier"])].append(row)
-    by_path = {Path(item["path"]).resolve(): item for item in files}
-    refs = {image["filename"]: image for image in reference["images"]}
-    if len(refs) != 8:
-        raise ValueError("Reference image names are not unique")
+    refs = {(item["filename"], item["source_sha256"]): item for item in reference["images"]}
+    if len(refs) != image_count:
+        raise ValueError("Duplicate reference image name and source hash")
     engine_log = (test_run / "engine.log").read_text(encoding="utf-8", errors="replace")
     calls = re.findall(r"Original iART (\w+) returned (\d+) concepts for ([\w-]+)", engine_log)
     call_counts = Counter((rid, classifier) for classifier, _, rid in calls)
     emitted_counts = {(rid, classifier): int(number) for classifier, number, rid in calls}
     expected_calls = {(item["retrievableid"], classifier) for item in files for classifier in CLASSIFIERS}
     if set(call_counts) != expected_calls or any(number != 1 for number in call_counts.values()):
-        raise ValueError("Vitrivr log must prove all forty original classifier calls, including empty responses")
+        raise ValueError(f"Vitrivr log must prove all {len(expected_calls)} classifier calls exactly once, including empty responses")
     images, image_paths = [], {}
     for index, entry in enumerate(manifest["images"], start=1):
         path = Path(entry["path"]).resolve(strict=True)
@@ -200,11 +231,11 @@ def load_dataset(test_run, reference_path, inventory_path, container):
             raise ValueError(f"Vitrivr image file changed or is missing from PostgreSQL: {path.name}")
         image_id = f"{index:02d}"
         png = test_run / "transport-png" / (image_id + ".png")
-        source = refs[path.name]
+        source = refs.pop((path.name, entry["sha256"]), None)
+        if source is None:
+            raise ValueError(f"No matching reference source name and hash: {path.name}")
         if source.get("input_sha256") != sha256(png):
             raise ValueError(f"Reference did not use the identical engine transport pixels: {path.name}")
-        if source.get("source_sha256") != entry["sha256"]:
-            raise ValueError(f"Reference source JPEG differs: {path.name}")
         if set(source["classifiers"]) != set(CLASSIFIERS):
             raise ValueError("Reference must execute all five original classifiers")
         originals, implementations, comparisons = [], [], {}
@@ -218,7 +249,9 @@ def load_dataset(test_run, reference_path, inventory_path, container):
             rid = by_path[path]["retrievableid"]
             if len(selected) != emitted_counts[(rid, classifier)]:
                 raise ValueError("Persisted descriptor count differs from extraction log")
-            metadata = next(item for item in old_run["images"] if Path(item["path"]).resolve() == path)["classifiers"][classifier]
+            metadata = previous[path]["classifiers"][classifier]
+            if metadata["classifier"] != classifier or metadata["indexer_revision"] != REVISION:
+                raise ValueError("Saved classifier provenance mismatch")
             implementation = {key: metadata[key] for key in ("classifier", "plugin", "version", "indexer_revision")}
             for position, row in enumerate(selected):
                 if row["position"] != position:
@@ -241,7 +274,11 @@ def load_dataset(test_run, reference_path, inventory_path, container):
     data = {
         "run": {
             "created_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-            "indexer_revision": REVISION, "image_count": 8, "classifier_comparisons": 40,
+            "indexer_revision": REVISION, "image_count": image_count, "classifier_comparisons": len(pairs),
+            "summary": summarize(pairs),
+            "by_classifier": {
+                name: summarize([image["comparison"][name] for image in images]) for name in CLASSIFIERS
+            },
             "tolerances": {"atol": ATOL, "rtol": RTOL},
             "reference_runtime": reference["runtime"], "reference_status": "Independent RedisAI reference executed",
             "implementation_runtime": "vitrivr IartClassification → local CPU PyTorch 2.5.1 → PostgreSQL descriptors",
@@ -254,7 +291,7 @@ def load_dataset(test_run, reference_path, inventory_path, container):
             "search_mode": "Case-insensitive AND token matching over tags and metadata; filename order. No semantic CLIP retrieval.",
             "semantic_retrieval_available": False,
             "notes": [
-                "Both sides use the same eight JPEG sources and identical Java-decoded PNG pixels.",
+                f"Both sides use the same {image_count} source images and identical Java-decoded PNG transport.",
                 "Vitrivr values are read from PostgreSQL at demo startup; classifier tensors are not recomputed for search.",
                 "Incorrect shared predictions are retained. No model, preprocessing, threshold, scoring or label changes.",
                 "Historical image tag was mutable; the resolved digest and runtime version are recorded.",
@@ -282,26 +319,45 @@ def search(data, query, classifier=""):
     return matches
 
 
+def nonempty_ratio(summary):
+    if not summary["nonempty_pairs"]:
+        return "n/a"
+    return f"{summary['nonempty_strict_matches']}/{summary['nonempty_pairs']}"
+
+
 def write_report(data, output):
     output.mkdir(parents=True, exist_ok=True)
     (output / "comparison.json").write_text(json.dumps(data, ensure_ascii=False, allow_nan=False, indent=2) + "\n", encoding="utf-8")
     run = data["run"]
+    total = run["classifier_comparisons"]
+    summary = run["summary"]
     lines = ["# Independent original iART / vitrivr comparison", "",
-             f"Eight images, forty classifier pairs, {run['persisted_descriptors']} PostgreSQL descriptors.",
-             f"Numerically equivalent pairs: {run['numerically_equivalent_pairs']}/40.",
-             f"Original emitted order equal: {run['identical_order_pairs']}/40; descending-score ranking equal: {run['score_ranking_equal_pairs']}/40.",
-             f"Bit-exact Float32 pairs: {run['bit_exact_pairs']}/40.",
+             f"{run['image_count']} images, {total} classifier pairs, {run['persisted_descriptors']} PostgreSQL descriptors.",
+             f"Strict matches: {summary['strict_matches']}/{total}. Both outputs empty: {summary['both_empty']}.",
+             f"Strict matches where at least one side emitted tags: {nonempty_ratio(summary)}.",
+             f"Numerically equivalent pairs: {run['numerically_equivalent_pairs']}/{total}.",
+             f"Original emitted order equal: {run['identical_order_pairs']}/{total}. Descending-score ranking equal: {run['score_ranking_equal_pairs']}/{total}.",
+             f"Bit-exact Float32 pairs: {run['bit_exact_pairs']}/{total}.",
              "Fixed tolerance: |vitrivr - original| <= 1e-6 + 1e-4 * |original|. Label/type multiplicities and provenance must also match.",
+             "Strict matches also require both ordering checks. One-sided empty outputs count as nonempty mismatches.",
              "Empty classifier responses count as comparisons, with execution proved in both run records.", "",
+             "| Classifier | Original tags | DB tags | Both empty | Strict overall | Strict with tags |",
+             "|---|---:|---:|---:|---:|---:|"]
+    for name, stats in run["by_classifier"].items():
+        lines.append(f"| {name} | {stats['original_tags']} | {stats['vitrivr_tags']} | {stats['both_empty']} "
+                     f"| {stats['strict_matches']}/{run['image_count']} | {nonempty_ratio(stats)} |")
+    lines.extend(["",
              "Reference runtime:", "", "```json", json.dumps(run["reference_runtime"], indent=2), "```", "",
-             "| Image | Classifier | Original / DB count | Max absolute score error | Labels equal | Scores pass | Emitted order equal |",
-             "|---|---|---:|---:|---|---|---|"]
+             "| Image | Classifier | Original / DB count | Max absolute score error | Labels equal | Scores pass | Emitted order equal | Ranking equal | Strict |",
+             "|---|---|---:|---:|---|---|---|---|---|"])
     for image in data["images"]:
         for name, item in image["comparison"].items():
-            lines.append(f"| {image['filename']} | {name} | {item['original_count']} / {item['vitrivr_count']} | {item['max_absolute_score_error']:.9g} | {item['same_labels']} | {item['scores_within_tolerance']} | {item['emitted_order_equal']} |")
+            lines.append(f"| {image['id']} {image['filename']} | {name} | {item['original_count']} / {item['vitrivr_count']} "
+                         f"| {item['max_absolute_score_error']:.9g} | {item['same_labels']} | {item['scores_within_tolerance']} "
+                         f"| {item['emitted_order_equal']} | {item['score_ranking_equal']} | {item['strict_match']} |")
     lines.extend(["", "## Limits and interpretation", "", *["- " + note for note in run["notes"]], "",
                   "The complete labels, scores, provenance, unmatched labels, score failures and order changes are in comparison.json and the local UI.",
-                  "These are faithful-reproduction checks, not an accuracy benchmark. The earlier image review is preserved in the source test run's semantic-assessment.md.", ""])
+                  "These checks measure agreement with the reference. Assess whether the labels describe the artwork separately.", ""])
     (output / "comparison-report.md").write_text("\n".join(lines), encoding="utf-8")
 
 
@@ -345,6 +401,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--test-run", type=Path, required=True)
     parser.add_argument("--reference", type=Path, required=True)
+    parser.add_argument("--expected-images", type=int, help="Reject a manifest of a different size")
     parser.add_argument("--inventory", type=Path, default=Path("D:/vitrivr-iart/sha256-inventory.json"))
     parser.add_argument("--output-root", type=Path, default=Path("D:/vitrivr-iart/comparison/demo"))
     parser.add_argument("--postgres-container", default="vitrivr-postgres")
@@ -354,9 +411,12 @@ def main():
     output = arguments.output_root.resolve()
     if output.drive.upper() != "D:":
         parser.error("Generated comparison artifacts must stay on drive D:")
-    data, images = load_dataset(arguments.test_run.resolve(), arguments.reference.resolve(), arguments.inventory.resolve(), arguments.postgres_container)
+    data, images = load_dataset(arguments.test_run.resolve(), arguments.reference.resolve(), arguments.inventory.resolve(),
+                                arguments.postgres_container, arguments.expected_images)
     write_report(data, output)
-    print(f"Independent numerical comparison: {data['run']['numerically_equivalent_pairs']}/40 pairs; report {output / 'comparison-report.md'}", flush=True)
+    run = data["run"]
+    print(f"Strict matches: {run['summary']['strict_matches']}/{run['classifier_comparisons']}. "
+          f"Report: {output / 'comparison-report.md'}", flush=True)
     if arguments.export_only:
         return
     server = ThreadingHTTPServer(("127.0.0.1", arguments.port), Handler)
