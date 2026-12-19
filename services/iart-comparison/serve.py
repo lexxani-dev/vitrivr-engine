@@ -171,6 +171,14 @@ def summarize(pairs):
     }
 
 
+def verify_separate_runtime(backend, independent):
+    if backend["image"].split("@")[-1] != independent["image_digest"]:
+        raise ValueError("IconclassCLIP candidate and reference RedisAI image digests differ")
+    for field in ("container_id", "redis_run_id"):
+        if not independent.get(field) or not backend.get(field) or backend[field] == independent[field]:
+            raise ValueError(f"Cannot establish distinct IconclassCLIP runtimes: {field}")
+
+
 def load_dataset(test_run, reference_path, inventory_path, container, expected_images=None):
     manifest = read_json(test_run / "manifest.json")
     old_run = read_json(test_run / "results.json")
@@ -181,6 +189,15 @@ def load_dataset(test_run, reference_path, inventory_path, container, expected_i
     if expected_images is not None and image_count != expected_images:
         raise ValueError(f"Expected {expected_images} images, found {image_count}")
     validate_reference(reference, image_count)
+    runtime_path = test_run / "classifiers.json"
+    service = read_json(runtime_path) if runtime_path.is_file() else {}
+    runtime = service.get("runtime", "torchscript-cpu")
+    implementation_runtime = "local CPU PyTorch 2.5.1"
+    if runtime == "torchscript-cpu+redisai-iconclass":
+        verify_separate_runtime(service["iconclass_backend"], reference["runtime"])
+        implementation_runtime = "IconclassCLIP on separate RedisAI CPU, four other classifiers on local PyTorch CPU"
+    elif runtime != "torchscript-cpu":
+        raise ValueError(f"Unknown tagging runtime: {runtime}")
     paths = {Path(entry["path"]).resolve() for entry in manifest["images"]}
     previous = {Path(item["path"]).resolve(): item for item in old_run["images"]}
     if len(paths) != image_count or len(old_run["images"]) != image_count or paths != previous.keys():
@@ -281,7 +298,8 @@ def load_dataset(test_run, reference_path, inventory_path, container, expected_i
             },
             "tolerances": {"atol": ATOL, "rtol": RTOL},
             "reference_runtime": reference["runtime"], "reference_status": "Independent RedisAI reference executed",
-            "implementation_runtime": "vitrivr IartClassification → local CPU PyTorch 2.5.1 → PostgreSQL descriptors",
+            "implementation_runtime": f"vitrivr IartClassification → {implementation_runtime} → PostgreSQL descriptors",
+            **({"iconclass_backend": service["iconclass_backend"]} if "iconclass_backend" in service else {}),
             "postgres_schema": schema, "persisted_descriptors": len(rows),
             "numerically_equivalent_pairs": sum(item["equivalent"] for item in pairs),
             "identical_order_pairs": sum(item["emitted_order_equal"] for item in pairs),
@@ -347,6 +365,7 @@ def write_report(data, output):
         lines.append(f"| {name} | {stats['original_tags']} | {stats['vitrivr_tags']} | {stats['both_empty']} "
                      f"| {stats['strict_matches']}/{run['image_count']} | {nonempty_ratio(stats)} |")
     lines.extend(["",
+             run["implementation_runtime"], "",
              "Reference runtime:", "", "```json", json.dumps(run["reference_runtime"], indent=2), "```", "",
              "| Image | Classifier | Original / DB count | Max absolute score error | Labels equal | Scores pass | Emitted order equal | Ranking equal | Strict |",
              "|---|---|---:|---:|---|---|---|---|---|"])
