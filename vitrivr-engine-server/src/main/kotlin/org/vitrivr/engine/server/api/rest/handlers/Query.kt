@@ -7,6 +7,7 @@ import io.javalin.http.bodyAsClass
 import io.javalin.openapi.*
 import org.vitrivr.engine.core.config.pipeline.execution.ExecutionServer
 import org.vitrivr.engine.core.model.metamodel.Schema
+import org.vitrivr.engine.core.model.query.fulltext.InvalidIartTagQueryException
 import org.vitrivr.engine.core.util.extension.InvalidImageInputException
 import org.vitrivr.engine.module.features.feature.external.implementations.clip.InvalidCLIPTextInputException
 import org.vitrivr.engine.query.model.api.InformationNeedDescription
@@ -19,7 +20,7 @@ import kotlin.time.measureTime
 private val logger: KLogger = KotlinLogging.logger {}
 
 /**
- * Query handler. Vajihe Ansari contributed HTTP 400 handling for invalid CLIP text and image input.
+ * Query handler. Vajihe Ansari contributed HTTP 400 handling for invalid CLIP text, image and native iART tag input.
  *
  * @author Vajihe Ansari
  * @version 1.0.0
@@ -51,6 +52,8 @@ fun executeQuery(ctx: Context, schema: Schema, executor: ExecutionServer) {
         /* Obtain query parser. */
         val operator = try {
             QueryParser(schema).parse(informationNeed)
+        } catch (e: InvalidIartTagQueryException) {
+            throw ErrorStatusException(400, e.message ?: "Invalid iART tag query.")
         } catch (e: InvalidCLIPTextInputException) {
             throw ErrorStatusException(400, e.message ?: "CLIP text input must not be blank.")
         } catch (e: InvalidImageInputException) {

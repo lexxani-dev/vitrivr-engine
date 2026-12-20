@@ -4,18 +4,22 @@ import org.vitrivr.engine.core.context.Context
 import org.vitrivr.engine.core.model.content.element.ContentElement
 import org.vitrivr.engine.core.model.content.factory.InMemoryContentFactory
 import org.vitrivr.engine.core.model.metamodel.Schema
+import org.vitrivr.engine.core.model.descriptor.struct.IartLabelDescriptor
+import org.vitrivr.engine.core.model.query.fulltext.InvalidIartTagQueryException
 import org.vitrivr.engine.core.model.retrievable.Retrievable
 import org.vitrivr.engine.core.operators.Operator
 import org.vitrivr.engine.core.operators.OperatorFactory
 import org.vitrivr.engine.core.util.extension.loadServiceForName
 import org.vitrivr.engine.query.model.api.InformationNeedDescription
+import org.vitrivr.engine.query.model.api.input.InputType
 
 /**
  * A class that parses an [InformationNeedDescription] and transforms it into an [Operator]
  *
  * @author Luca Rossetto
  * @author Ralph Gasser
- * @version 1.0.0
+ * @author Vajihe Ansari
+ * @version 1.0.1
  */
 class QueryParser(val schema: Schema) {
 
@@ -51,6 +55,31 @@ class QueryParser(val schema: Schema) {
                 val field = this.schema[fieldAndAttributeName.first]
                     ?: throw IllegalArgumentException("Retriever '${operationDescription.field}' not defined in schema")
 
+
+                /* Tag search has a deliberately narrow input contract. Validate before conversion so
+                 * wrong image/ID/descriptor inputs cannot enter another retrieval path. */
+                if (field.analyser.descriptorClass == IartLabelDescriptor::class) {
+                    if (fieldAndAttributeName.second != null && fieldAndAttributeName.second != "label") {
+                        throw InvalidIartTagQueryException("iART tag search supports only the label attribute.")
+                    }
+                    if (operationDescription.inputs.size != 1) {
+                        throw InvalidIartTagQueryException("iART tag search requires exactly one TEXT input.")
+                    }
+                    val (inputName, inputReference) = operationDescription.inputs.entries.single()
+                    val input = description.inputs[inputReference]
+                        ?: throw InvalidIartTagQueryException("Input '$inputReference' for iART tag search was not found.")
+                    if (input.type != InputType.TEXT) {
+                        throw InvalidIartTagQueryException("iART tag search requires exactly one TEXT input.")
+                    }
+                    /* Parameters belong to the operation alias, while analysers use their field name. */
+                    val operationContext = context.copy(
+                        local = context.local + (field.fieldName to operationDescription.parameters)
+                    )
+                    operators[operationName] = field.getRetrieverForContent(
+                        mapOf(inputName to input.toContent()), operationContext
+                    )
+                    return@forEach
+                }
 
                 val contentInputs = operationDescription.inputs.filter { (k, v) ->
                     val inputData = (description.inputs[v]

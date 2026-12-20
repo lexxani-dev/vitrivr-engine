@@ -6,10 +6,12 @@ import org.jetbrains.exposed.sql.statements.BatchInsertStatement
 import org.jetbrains.exposed.sql.statements.InsertStatement
 import org.jetbrains.exposed.sql.statements.UpdateStatement
 import org.vitrivr.engine.core.model.descriptor.Descriptor
+import org.vitrivr.engine.core.model.descriptor.struct.IartLabelDescriptor
 import org.vitrivr.engine.core.model.descriptor.struct.StructDescriptor
 import org.vitrivr.engine.core.model.metamodel.Schema
 import org.vitrivr.engine.core.model.query.basics.ComparisonOperator
 import org.vitrivr.engine.core.model.query.bool.SimpleBooleanQuery
+import org.vitrivr.engine.core.model.query.fulltext.IartTagTextQuery
 import org.vitrivr.engine.core.model.query.fulltext.SimpleFulltextQuery
 import org.vitrivr.engine.core.model.types.Type
 import org.vitrivr.engine.core.model.types.Value
@@ -22,7 +24,8 @@ import kotlin.reflect.full.primaryConstructor
  * An [AbstractDescriptorTable] for [StructDescriptor]s.
  *
  * @author Ralph Gasser
- * @version 1.0.1
+ * @author Vajihe Ansari
+ * @version 1.0.2
  */
 class StructDescriptorTable<D: StructDescriptor<*>>(field: Schema.Field<*, D> ): AbstractDescriptorTable<D>(field) {
 
@@ -116,9 +119,47 @@ class StructDescriptorTable<D: StructDescriptor<*>>(field: Schema.Field<*, D> ):
      * @throws UnsupportedOperationException If the query is not supported.
      */
     override fun parse(query: org.vitrivr.engine.core.model.query.Query): Query = when(query) {
+        is IartTagTextQuery -> this.parse(query)
         is SimpleFulltextQuery -> this.parse(query)
         is SimpleBooleanQuery<*> -> this.parse(query)
         else -> throw UnsupportedOperationException("Unsupported query type: ${query::class.simpleName}")
+    }
+
+    /**
+     * Searches original iART labels without changing their values or provenance.
+     *
+     * The subquery limits distinct image IDs, not descriptor rows. The outer query
+     * retains every matching tag for those images so queryAndJoin can group them
+     * without truncating an image's matching labels. Existing query paths are unchanged.
+     */
+    @Suppress("UNCHECKED_CAST")
+    private fun parse(query: IartTagTextQuery): Query {
+        require(this.prototype is IartLabelDescriptor) {
+            "iART tag text queries require an IartLabelDescriptor field."
+        }
+        val label = this.valueColumns.single { it.name == "label" } as Column<String>
+        val classifier = this.valueColumns.single { it.name == "classifier" } as Column<String>
+        val position = this.valueColumns.single { it.name == "position" } as Column<Int>
+        val predicate = Op.build {
+            // strpos performs literal substring matching: %, _ and backslashes
+            // have no wildcard meaning. Both operands use PostgreSQL case folding.
+            val labelMatch = CustomFunction<Int>(
+                "strpos", IntegerColumnType(), label.lowerCase(), stringParam(query.text).lowerCase()
+            ) greater 0
+            query.classifier?.let { labelMatch and (classifier eq it) } ?: labelMatch
+        }
+        val imageIds = this.select(this.retrievableId).where { predicate }
+            .withDistinct()
+            .orderBy(this.retrievableId to SortOrder.ASC)
+            .limit(query.limit)
+        return this.selectAll().where {
+            predicate and (this@StructDescriptorTable.retrievableId inSubQuery imageIds)
+        }.orderBy(
+            this.retrievableId to SortOrder.ASC,
+            classifier to SortOrder.ASC,
+            position to SortOrder.ASC,
+            this.id to SortOrder.ASC
+        )
     }
 
     /**
