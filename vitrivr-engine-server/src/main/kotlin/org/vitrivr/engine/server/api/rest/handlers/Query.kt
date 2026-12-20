@@ -18,6 +18,12 @@ import kotlin.time.measureTime
 
 private val logger: KLogger = KotlinLogging.logger {}
 
+/**
+ * Query handler. Vajihe Ansari contributed HTTP 400 handling for invalid CLIP text and image input.
+ *
+ * @author Vajihe Ansari
+ * @version 1.0.0
+ */
 @OpenApi(
     path = "/api/{schema}/query",
     methods = [HttpMethod.POST],

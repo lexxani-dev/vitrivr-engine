@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Prepare immutable source images for normal post-fix iART production ingestion."""
 
 import argparse

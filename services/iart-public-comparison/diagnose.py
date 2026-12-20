@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Read-only public/local diagnostics from captured metadata and completed runs.
 
 No network, inference or model/configuration changes. Only the two diagnostic

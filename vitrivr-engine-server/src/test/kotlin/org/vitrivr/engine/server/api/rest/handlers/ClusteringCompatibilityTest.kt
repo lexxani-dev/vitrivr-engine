@@ -29,7 +29,12 @@ import java.net.http.HttpResponse
 import java.nio.file.Path
 import java.util.UUID
 
-/** Actual team clustering HTTP handler/algorithm with deterministic in-memory descriptors, not a live database. */
+/**
+ * Actual team clustering HTTP handler/algorithm with deterministic in-memory descriptors, not a live database.
+ *
+ * @author Vajihe Ansari
+ * @version 1.0.0
+ */
 class ClusteringCompatibilityTest {
     private lateinit var server: Javalin
     private lateinit var connection: MemoryDescriptors
@@ -101,6 +106,10 @@ class ClusteringCompatibilityTest {
         HttpResponse.BodyHandlers.ofString()
     )
 
+    /**
+     * @author Vajihe Ansari
+     * @version 1.0.0
+     */
     private class MemoryDescriptors : AbstractConnection("teamtest", BlackholeConnectionProvider()) {
         private val fallback = BlackholeConnection("teamtest", provider)
         val values = mutableMapOf<String, List<FloatVectorDescriptor>>()

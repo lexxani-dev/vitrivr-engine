@@ -26,7 +26,8 @@ import org.vitrivr.engine.database.pgvector.descriptor.providers.VectorDescripto
  * Implementation of the [ConnectionProvider] interface for PostgreSQL with the PGVector extension.
  *
  * @author Ralph Gasser
- * @version 1.0.0
+ * @author Vajihe Ansari
+ * @version 1.0.1
  */
 class PgVectorConnectionProvider: AbstractConnectionProvider() {
 

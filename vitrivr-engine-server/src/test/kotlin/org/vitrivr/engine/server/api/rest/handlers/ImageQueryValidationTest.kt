@@ -41,7 +41,12 @@ import java.util.Base64
 import java.util.UUID
 import javax.imageio.ImageIO
 
-/** Real HTTP handler/parser/image decoding with a recording retriever; no external models or database. */
+/**
+ * Real HTTP handler/parser/image decoding with a recording retriever; no external models or database.
+ *
+ * @author Vajihe Ansari
+ * @version 1.0.0
+ */
 class ImageQueryValidationTest {
     private lateinit var server: Javalin
     private lateinit var analyser: RecordingImageAnalyser
@@ -116,6 +121,10 @@ class ImageQueryValidationTest {
         return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString())
     }
 
+    /**
+     * @author Vajihe Ansari
+     * @version 1.0.0
+     */
     private class RecordingImageAnalyser : Analyser<ImageContent, FloatVectorDescriptor> {
         var receivedImage: ImageContent? = null
         var fail = false

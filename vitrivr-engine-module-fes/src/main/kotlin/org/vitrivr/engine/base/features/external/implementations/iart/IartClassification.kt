@@ -14,7 +14,12 @@ import org.vitrivr.engine.core.operators.Operator
 import org.vitrivr.engine.core.operators.retrieve.Retriever
 import java.util.UUID
 
-/** Original iART classifiers with their own thresholds, label space and provenance. */
+/**
+ * Original iART classifiers with their own thresholds, label space and provenance.
+ *
+ * @author Vajihe Ansari
+ * @version 1.0.0
+ */
 class IartClassification : ExternalFesAnalyser<ImageContent, IartLabelDescriptor>() {
     override val contentClasses = setOf(ImageContent::class)
     override val descriptorClass = IartLabelDescriptor::class

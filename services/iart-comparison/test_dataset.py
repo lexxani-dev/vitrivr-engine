@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Offline comparison tests. All records are synthetic, including DB and RedisAI evidence."""
 
 import json
@@ -10,6 +12,8 @@ import reference
 import serve
 
 
+# @author Vajihe Ansari
+# @version 1.0.0
 class DatasetTest(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

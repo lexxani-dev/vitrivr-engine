@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """New independent original reference collection; leaves existing servers intact."""
 
 import argparse

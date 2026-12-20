@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Keep issue #23 evaluation independent and strict on both runtime paths."""
 
 import unittest
@@ -16,6 +18,8 @@ def run(ids, embedding="vector"):
     return {"result": output(ids), "input_sha256": "png", "input": "crop", "embedding": embedding}
 
 
+# @author Vajihe Ansari
+# @version 1.0.0
 class ProbeTest(unittest.TestCase):
     def setUp(self):
         self.ids = list(range(25))

@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Bounded actual-public-image evaluation, preserving the successful M1 fixture."""
 
 import argparse

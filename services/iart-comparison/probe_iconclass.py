@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Issue #23. Compare only IconclassCLIP on identical, already saved PNG inputs.
 
 The two bridge processes receive image paths and hashes, never expected labels.
@@ -20,6 +22,8 @@ def fingerprint(array):
             "sha256": hashlib.sha256(array.tobytes(order="C")).hexdigest()}
 
 
+# @author Vajihe Ansari
+# @version 1.0.0
 class Trace:
     """Observe the original plugin's graph boundary without changing tensors."""
     def __init__(self, client):

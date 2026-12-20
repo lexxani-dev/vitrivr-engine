@@ -33,7 +33,8 @@ import java.util.*
  * Implementation of the [CLIP] [ExternalAnalyser], which derives the CLIP feature from an [ImageContent] or [TextContent] as [FloatVectorDescriptor].
  *
  * @author Rahel Arnold
- * @version 1.3.0
+ * @author Vajihe Ansari
+ * @version 1.3.1
  */
 class CLIP : ExternalAnalyser<ContentElement<*>, FloatVectorDescriptor>() {
 
@@ -41,7 +42,12 @@ class CLIP : ExternalAnalyser<ContentElement<*>, FloatVectorDescriptor>() {
         /** Image transport is opt-in; existing CLIP fields retain their decoded-content behavior. */
         const val IMAGE_INPUT_PARAMETER_NAME = "imageInput"
 
-        /** Values accepted for [IMAGE_INPUT_PARAMETER_NAME]. */
+        /**
+         * Values accepted for [IMAGE_INPUT_PARAMETER_NAME].
+         *
+         * @author Vajihe Ansari
+         * @version 1.3.1
+         */
         enum class ImageInput(val value: String) {
             CONTENT("content"),
             SOURCE("source");

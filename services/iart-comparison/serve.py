@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Read-only local comparison of real RedisAI iART results and PostgreSQL tags."""
 
 import argparse
@@ -380,6 +382,8 @@ def write_report(data, output):
     (output / "comparison-report.md").write_text("\n".join(lines), encoding="utf-8")
 
 
+# @author Vajihe Ansari
+# @version 1.0.0
 class Handler(BaseHTTPRequestHandler):
     def send_bytes(self, status, content, content_type):
         self.send_response(status)

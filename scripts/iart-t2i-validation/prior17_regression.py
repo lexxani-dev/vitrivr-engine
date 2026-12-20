@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Re-ingest the preserved seventeen source JPEGs without changing old artifacts."""
 
 import argparse

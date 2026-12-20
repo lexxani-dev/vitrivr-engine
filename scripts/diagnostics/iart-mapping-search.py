@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Read-only mapping search for the forty currently unmapped local images.
 
 Textual image metadata and scoped existing repository artifacts only. No image

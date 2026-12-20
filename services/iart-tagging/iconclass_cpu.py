@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Optional, isolated RedisAI CPU execution for the pinned IconclassCLIP plugin."""
 
 import importlib

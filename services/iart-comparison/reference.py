@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Run unmodified pinned iART classifier plugins against a real RedisAI server.
 
 This reference deliberately does not import the vitrivr HTTP bridge, its runtime

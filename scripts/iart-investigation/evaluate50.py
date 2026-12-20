@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Explicitly authorized fifty-image diagnostic; preserves earlier bounded runs."""
 
 import argparse

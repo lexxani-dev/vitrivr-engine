@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Protect the existing vitrivr text content contract and full-sentence input."""
 
 import base64
@@ -7,6 +9,8 @@ from urllib.parse import parse_qs, urlencode
 from serve import decode_data_url
 
 
+# @author Vajihe Ansari
+# @version 1.0.0
 class ExistingClipTransportTest(unittest.TestCase):
     def test_existing_textcontent_format_preserves_the_complete_sentence(self):
         text = "a man behind a white piano"

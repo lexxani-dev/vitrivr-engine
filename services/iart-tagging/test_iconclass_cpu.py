@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Offline routing and isolation tests. No model or Docker instance is required."""
 
 import json
@@ -9,6 +11,8 @@ from unittest.mock import patch
 import iconclass_cpu as cpu
 
 
+# @author Vajihe Ansari
+# @version 1.0.0
 class IconclassTest(unittest.TestCase):
     def setUp(self):
         self.detail = {"Config": {"Labels": {cpu.LABEL: "true"}}, "Id": "candidate", "Image": "sha256:test",

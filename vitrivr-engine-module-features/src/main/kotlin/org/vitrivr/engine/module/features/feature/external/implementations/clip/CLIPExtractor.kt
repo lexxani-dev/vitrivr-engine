@@ -21,7 +21,8 @@ import org.vitrivr.engine.core.source.MediaType
  * @param input Operator representing the input data source.
  *
  * @author Rahel Arnold
- * @version 1.3.0
+ * @author Vajihe Ansari
+ * @version 1.3.1
  */
 class CLIPExtractor : AbstractExtractor<ContentElement<*>, FloatVectorDescriptor> {
 

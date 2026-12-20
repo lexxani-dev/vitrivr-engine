@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Predeclared original/historical preprocessing diagnostics, not production tuning."""
 
 import argparse

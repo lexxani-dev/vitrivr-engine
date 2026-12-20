@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 param(
     [string]$Root = 'D:\vitrivr-iart',
     [string]$Python = 'python',

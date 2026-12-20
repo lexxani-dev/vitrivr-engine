@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Tests for numerical comparison and search semantics, without model changes."""
 
 from copy import deepcopy
@@ -15,6 +17,8 @@ def concept(label, score, kind="concept"):
     return {"label": label, "type": kind, "score": score}
 
 
+# @author Vajihe Ansari
+# @version 1.0.0
 class ComparisonTest(unittest.TestCase):
     def test_float32_noise_passes_without_hiding_real_score_changes(self):
         reference = output([concept("a", 0.003), concept("b", 0.9)])

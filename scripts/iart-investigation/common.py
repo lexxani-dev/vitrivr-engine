@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Isolated diagnostics; imports preserved verification, never changes production."""
 
 import hashlib

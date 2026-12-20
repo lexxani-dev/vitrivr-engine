@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Small local sentence-search UI using the validated production fifty-image run."""
 
 import argparse
@@ -30,6 +32,8 @@ def save(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, allow_nan=False, indent=2) + "\n", encoding="utf-8")
 
 
+# @author Vajihe Ansari
+# @version 1.0.0
 class Search:
     def __init__(self, run, base, schema, reference_url):
         self.run, self.base, self.schema, self.reference_url = run, base, schema, reference_url.rstrip("/")
@@ -117,6 +121,8 @@ $('form').onsubmit=async e=>{e.preventDefault();const query=$('query').value.tri
 </script></body></html>'''
 
 
+# @author Vajihe Ansari
+# @version 1.0.0
 class Handler(BaseHTTPRequestHandler):
     def reply(self, status, body, mime="application/json; charset=utf-8"):
         self.send_response(status)

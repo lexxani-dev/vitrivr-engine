@@ -34,9 +34,18 @@ import java.nio.file.Path
 import java.util.UUID
 import java.util.concurrent.CopyOnWriteArrayList
 
-/** Actual team analyser/extractor and generated HTTP client against a loopback FES stub; no model inference. */
+/**
+ * Actual team analyser/extractor and generated HTTP client against a loopback FES stub; no model inference.
+ *
+ * @author Vajihe Ansari
+ * @version 1.0.0
+ */
 class TeamDenseEmbeddingCompatibilityTest {
     private lateinit var server: HttpServer
+    /**
+     * @author Vajihe Ansari
+     * @version 1.0.0
+     */
     private data class Call(val method: String, val path: String, val body: JsonObject?)
     private val calls = CopyOnWriteArrayList<Call>()
     private val batchedCounts = mutableMapOf<String, Int>()

@@ -1,3 +1,7 @@
+/**
+ * @author Vajihe Ansari
+ * @version 1.0.0
+ */
 "use strict";
 
 const $ = (id) => document.getElementById(id);

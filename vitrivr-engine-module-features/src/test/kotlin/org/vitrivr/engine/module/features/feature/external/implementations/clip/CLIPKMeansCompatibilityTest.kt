@@ -6,7 +6,12 @@ import org.vitrivr.engine.core.model.descriptor.vector.FloatVectorDescriptor
 import org.vitrivr.engine.core.model.types.Value
 import java.util.UUID
 
-/** Exercises the team's actual spherical k-means using synthetic vectors, without model assets. */
+/**
+ * Exercises the team's actual spherical k-means using synthetic vectors, without model assets.
+ *
+ * @author Vajihe Ansari
+ * @version 1.0.0
+ */
 class CLIPKMeansCompatibilityTest {
     @Test
     fun `separated directions stay grouped with stable IDs independent of input order`() {

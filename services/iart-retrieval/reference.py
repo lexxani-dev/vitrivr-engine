@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Independent original iART CLIP embeddings and cosine mapping, using RedisAI."""
 
 import argparse
@@ -53,6 +55,8 @@ def validate_vector(value):
     return vector.tolist()
 
 
+# @author Vajihe Ansari
+# @version 1.0.0
 class OriginalRetrieval:
     def __init__(self, args):
         if "torch" in sys.modules or "torchscript_runtime" in sys.modules:
@@ -174,6 +178,8 @@ class OriginalRetrieval:
                 for kind, config in self.configs.items()}
 
 
+# @author Vajihe Ansari
+# @version 1.0.0
 class Handler(BaseHTTPRequestHandler):
     def json(self, status, value):
         payload = json.dumps(value, ensure_ascii=False, allow_nan=False).encode("utf-8")

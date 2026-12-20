@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Serve unmodified iART classifier plugins from an external pinned checkout."""
 
 import argparse
@@ -77,6 +79,8 @@ def original_configurations(source_root, models_root):
     return configurations
 
 
+# @author Vajihe Ansari
+# @version 1.0.0
 class OriginalClassifiers:
     def __init__(self, source_root, models_root, *, iconclass_container=None, client_dir=None):
         self.source_root = source_root.resolve(strict=True)
@@ -156,6 +160,8 @@ class OriginalClassifiers:
                 self.registry.clear_tensors()
 
 
+# @author Vajihe Ansari
+# @version 1.0.0
 class ClassifierHandler(BaseHTTPRequestHandler):
     def write_json(self, status, payload):
         encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False).encode("utf-8")

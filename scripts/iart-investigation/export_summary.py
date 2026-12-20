@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Export complete/missing evaluation cells without replacing prior evidence."""
 
 import csv

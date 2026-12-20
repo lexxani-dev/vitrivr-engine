@@ -9,7 +9,12 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
 
-/** Client for the local bridge that executes the pinned original iART plugins. */
+/**
+ * Client for the local bridge that executes the pinned original iART plugins.
+ *
+ * @author Vajihe Ansari
+ * @version 1.0.0
+ */
 class IartClassificationApi(host: String, timeoutMs: Long, private val attempts: Int) {
     companion object {
         const val SOURCE_REVISION = "4e918250230594c7c09f26ab96cd664b7a392870"
@@ -66,5 +71,13 @@ class IartClassificationApi(host: String, timeoutMs: Long, private val attempts:
     }
 }
 
+/**
+ * @author Vajihe Ansari
+ * @version 1.0.0
+ */
 data class IartConcept(val label: String, val type: String, val score: Double)
+/**
+ * @author Vajihe Ansari
+ * @version 1.0.0
+ */
 data class IartResult(val classifier: String, val plugin: String, val version: String, val concepts: List<IartConcept>)

@@ -20,7 +20,12 @@ import java.nio.file.Path
 import java.util.Base64
 import java.util.concurrent.CopyOnWriteArrayList
 
-/** Validates bad user input locally while preserving the original text transport. */
+/**
+ * Validates bad user input locally while preserving the original text transport.
+ *
+ * @author Vajihe Ansari
+ * @version 1.0.0
+ */
 class CLIPTextInputTest {
     private lateinit var server: HttpServer
     private val requests = CopyOnWriteArrayList<String>()

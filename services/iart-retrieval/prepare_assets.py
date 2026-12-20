@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Extract only the three original iART semantic CLIP assets onto drive D:."""
 
 import argparse

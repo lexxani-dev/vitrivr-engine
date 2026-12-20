@@ -12,7 +12,12 @@ import org.vitrivr.engine.core.model.types.Value
 import org.vitrivr.engine.core.operators.Operator
 import java.util.UUID
 
-/** Persists every concept returned by the original iART plugin without extra ranking or truncation. */
+/**
+ * Persists every concept returned by the original iART plugin without extra ranking or truncation.
+ *
+ * @author Vajihe Ansari
+ * @version 1.0.0
+ */
 class IartClassificationExtractor : FesExtractor<ImageContent, IartLabelDescriptor> {
     constructor(
         input: Operator<out Retrievable>, field: Schema.Field<ImageContent, IartLabelDescriptor>,

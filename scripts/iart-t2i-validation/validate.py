@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Measure the real source-byte ingestion, PostgreSQL and semantic REST workflow."""
 
 import argparse

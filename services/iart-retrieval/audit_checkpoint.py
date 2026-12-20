@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Read-only architecture and full-weight compatibility audit of original assets."""
 
 import argparse
