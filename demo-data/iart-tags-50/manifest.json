@@ -1,0 +1,47 @@
+{
+  "format_version": 1,
+  "package": "iart-tags-50",
+  "source_schema": "iart_test_issue23_e2e_20261219_live01",
+  "source_indexer_revision": "4e918250230594c7c09f26ab96cd664b7a392870",
+  "image_count": 50,
+  "tag_count": 2494,
+  "image_mapping_root": "demo-images",
+  "raw_images_included": false,
+  "embeddings_included": false,
+  "classifier_counts": {
+    "IMet2020ResnetClassifier": {
+      "tags": 1192,
+      "images": 50
+    },
+    "IconclassCLIPClassifier": {
+      "tags": 1210,
+      "images": 50
+    },
+    "IconclassLSTMClassifier": {
+      "tags": 54,
+      "images": 36
+    },
+    "ImageNetResnetClassifier": {
+      "tags": 1,
+      "images": 1
+    },
+    "KaggleResnetClassifier": {
+      "tags": 37,
+      "images": 31
+    }
+  },
+  "expected_abstract": {
+    "images": 33,
+    "matching_tags": 160
+  },
+  "files": {
+    "images.csv": {
+      "sha256": "72705b46683b3351992d30a01edf92d391a258efeb93471d679590f415cc320f",
+      "bytes": 9667
+    },
+    "iarttags.csv": {
+      "sha256": "bccab64e2877c29df8276819e2d452aa4f352261eb3448aff98c30b36a7aab9e",
+      "bytes": 770001
+    }
+  }
+}

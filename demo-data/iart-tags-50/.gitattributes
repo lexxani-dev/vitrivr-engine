@@ -1,0 +1,6 @@
+# Portable package byte stability; Author: Vajihe Ansari; Version: 1.0.0
+*.csv -text
+*.json text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+.gitattributes text eol=lf
