@@ -7,7 +7,12 @@ import org.openapitools.client.models.JobState
 import org.openapitools.client.models.JobStatus
 import org.vitrivr.engine.base.features.external.api.model.JobResult
 
-/** Exercises actual analysis loops without an external service or model. */
+/**
+ * Exercises actual analysis loops without an external service or model.
+ *
+ * @author Vajihe Ansari
+ * @version 1.0.0
+ */
 class AbstractApiMinimumAttemptTest {
     @ParameterizedTest
     @ValueSource(ints = [0, -3])
@@ -42,6 +47,10 @@ class AbstractApiMinimumAttemptTest {
         assertEquals(0, batch.batchPolls)
     }
 
+    /**
+     * @author Vajihe Ansari
+     * @version 1.0.0
+     */
     private class ProbeApi(retries: Int, private val fail: Boolean = false) : AbstractApi<String, String>(
         "http://unused.invalid", "probe", 1000, 0, retries
     ) {

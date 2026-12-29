@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Offline ranking diagnostics over exactly matched candidate ID collections.
 
 The original mapper is imported from verified pinned source. No image/text

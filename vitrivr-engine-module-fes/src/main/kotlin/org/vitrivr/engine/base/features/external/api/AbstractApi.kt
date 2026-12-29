@@ -14,7 +14,8 @@ import org.vitrivr.engine.base.features.external.api.model.JobResult
  * Wrapper class for the external API.
  *
  * @author Fynn Faber
- * @version 1.0.0
+ * @author Vajihe Ansari
+ * @version 1.0.1
  *
  * @param host The hostname of the API.
  * @param model The model to use for the API.

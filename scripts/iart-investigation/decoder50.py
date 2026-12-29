@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Isolate JPEG ICC decoding effects; preserve production and primary results."""
 
 import argparse

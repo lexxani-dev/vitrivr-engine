@@ -25,7 +25,12 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.nio.file.Path
 
-/** Exercises the real query handler and its existing error-status mapping over HTTP. */
+/**
+ * Exercises the real query handler and its existing error-status mapping over HTTP.
+ *
+ * @author Vajihe Ansari
+ * @version 1.0.0
+ */
 class CLIPQueryValidationTest {
     private lateinit var server: Javalin
 

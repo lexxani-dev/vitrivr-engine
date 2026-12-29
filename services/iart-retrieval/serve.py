@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Serve the original matched iART CLIP pair through vitrivr's existing CLIP API."""
 
 import argparse
@@ -61,6 +63,8 @@ def source_helpers():
     return module
 
 
+# @author Vajihe Ansari
+# @version 1.0.0
 class OriginalClip:
     def __init__(self, root, host, port, container):
         root = root.resolve(strict=True)
@@ -136,6 +140,8 @@ class OriginalClip:
         return feature
 
 
+# @author Vajihe Ansari
+# @version 1.0.0
 class Handler(BaseHTTPRequestHandler):
     def send_json(self, status, value):
         payload = json.dumps(value, ensure_ascii=False, allow_nan=False).encode("utf-8")

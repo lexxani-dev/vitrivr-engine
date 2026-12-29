@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """CPU execution adapter for the RedisAI calls used by the pinned classifiers.
 
 This module transports tensors through the original TorchScript graphs. Classifier
@@ -14,11 +16,15 @@ import numpy as np
 import torch
 
 
+# @author Vajihe Ansari
+# @version 1.0.0
 @dataclass(frozen=True)
 class ModelFile:
     path: Path
 
 
+# @author Vajihe Ansari
+# @version 1.0.0
 class TorchScriptRegistry:
     """In-process model and tensor storage for serialized, single-image calls."""
 
@@ -30,6 +36,8 @@ class TorchScriptRegistry:
         self.tensors.clear()
 
 
+# @author Vajihe Ansari
+# @version 1.0.0
 class TorchScriptClient:
     def __init__(self, registry, host=None, port=None):
         self.registry = registry

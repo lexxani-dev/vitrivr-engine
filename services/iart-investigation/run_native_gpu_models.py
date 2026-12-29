@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Unmodified official CPU/GPU graphs in an isolated cached CUDA container.
 
 Only /results is writable. Model and input mounts are read-only. No downloads,

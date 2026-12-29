@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Offline-only ranking comparison for all three predeclared public10 variants.
 
 No encoder inference, RedisAI connection, HTTP request or production mutation.

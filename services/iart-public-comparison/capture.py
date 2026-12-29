@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Capture bounded, anonymous public iART search metadata without image downloads."""
 
 import argparse
@@ -39,6 +41,8 @@ def parameters(query):
     }
 
 
+# @author Vajihe Ansari
+# @version 1.0.0
 class Capture:
     def __init__(self, root):
         self.root = root

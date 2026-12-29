@@ -8,7 +8,12 @@ import org.vitrivr.engine.core.model.retrievable.RetrievableId
 import org.vitrivr.engine.core.model.types.Type
 import org.vitrivr.engine.core.model.types.Value
 
-/** An original iART concept, its score, category, and classifier provenance. */
+/**
+ * An original iART concept, its score, category, and classifier provenance.
+ *
+ * @author Vajihe Ansari
+ * @version 1.0.0
+ */
 class IartLabelDescriptor(
     override val id: DescriptorId,
     override val retrievableId: RetrievableId?,

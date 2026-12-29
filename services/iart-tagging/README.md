@@ -117,3 +117,63 @@ Linux deployment when decoding mapping files on Windows.
 The pinned indexer checkout has no top-level license file. This adapter does not
 copy its classifier or preprocessing source into vitrivr. Check the upstream
 code and model/label rights before redistributing the external source or archives.
+
+## Issue #23: test IconclassCLIP against a frozen independent reference
+
+The default is unchanged. The optional bridge runs only IconclassCLIP using
+the original RedisAI CPU plugin and a separate, freshly loaded graph.
+The four other plugins retain their TorchScript clients. Both modes use the
+same verified source, models, thresholds, softmax, unsorted Top-25 selection
+and output format. No reference predictions go to either classifier.
+
+Use the existing Windows tagging environment. Find the **complete** 50-image
+RedisAI `reference.json` and matching Java `transport-png` directory from the
+19 December run `m2_20261219_live01`. Use a new directory on D: for each
+attempt. The helper uses only a locally cached Docker image and publishes a
+random loopback port. The candidate must have its own container and Redis
+run ID. Do not start it on the reference instance.
+
+From the repository root in PowerShell, set `$ref` and `$png` to those paths.
+
+```powershell
+$py = 'D:/vitrivr-iart/venv/Scripts/python.exe'
+$out = 'D:/vitrivr-iart/tag-evaluation/issue23-' + [guid]::NewGuid().ToString('N')
+$id = & $py -B services/iart-tagging/iconclass_cpu.py --start
+if ($LASTEXITCODE -ne 0 -or -not $id) { throw 'Candidate did not start' }
+try {
+    & $py -B -X utf8 services/iart-comparison/probe_iconclass.py `
+        --reference $ref --transport-directory $png --output $out `
+        --iconclass-redisai-container $id
+    if ($LASTEXITCODE -ne 0) { throw "Probe failed. Inspect $out and the console." }
+} finally {
+    docker stop $id
+}
+```
+
+The two sequential processes run the tagging bridge directly, one model per
+image. They avoid loading both copies into the same Python process. The
+default paths assume the original D: layout. Override `--source-root`,
+`--models-root`, `--threads` or `--redisai-client-dir` to match the saved run.
+The optional client directory defaults in the probe to the existing
+`D:/vitrivr-iart/reference-venv/Lib/site-packages` and is appended after the
+tagging environment. Only client libraries are needed from this directory.
+
+Read `probe.json` alongside `control.json` and `candidate.json`. Check the
+control against the earlier 39/50, the 11 affected cases and the portrait.
+The probe reports fingerprints of the cropped inputs and output embeddings.
+Different fingerprints locate a divergence at the measured boundary, without
+isolating any individual floating-point operation. Require 50/50 equal inputs
+and 50/50 strict candidate matches before trying the new mode in the engine.
+A control that already passes needs further investigation before attributing
+any improvement to the backend.
+
+For full verification start a **fresh** candidate with the same helper. Add
+`--iconclass-redisai-container $id --redisai-client-dir D:/vitrivr-iart/reference-venv/Lib/site-packages`
+to the normal tagging bridge command. Confirm `/classifiers` reports
+`torchscript-cpu+redisai-iconclass`. Use the same input list with a **new**
+ingestion schema. Retain the bridge's `classifiers.json` in the run directory.
+Use the unchanged original reference and the existing 50-image comparison
+command with a new output directory. Check all 250 persisted pairs and the
+HTTP checks. Stop only the bridge and container started for this test.
+Keep the 239/250 baseline regardless of the outcome. This test measures
+reproduction of the original labels and order, not semantic quality.

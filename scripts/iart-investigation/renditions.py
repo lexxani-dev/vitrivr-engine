@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Compare legitimate, explicitly acquired renditions with stored public vectors."""
 
 import argparse

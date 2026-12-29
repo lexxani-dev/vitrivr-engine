@@ -1,9 +1,11 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Tests for numerical comparison and search semantics, without model changes."""
 
 from copy import deepcopy
 import unittest
 
-from serve import ATOL, RTOL, compare, search, validate_reference
+from serve import ATOL, RTOL, compare, search, summarize, validate_reference
 
 
 def output(concepts):
@@ -15,6 +17,8 @@ def concept(label, score, kind="concept"):
     return {"label": label, "type": kind, "score": score}
 
 
+# @author Vajihe Ansari
+# @version 1.0.0
 class ComparisonTest(unittest.TestCase):
     def test_float32_noise_passes_without_hiding_real_score_changes(self):
         reference = output([concept("a", 0.003), concept("b", 0.9)])
@@ -36,6 +40,7 @@ class ComparisonTest(unittest.TestCase):
         actual = output(list(reversed(reference["concepts"])))
         difference = compare(reference, actual)
         self.assertTrue(difference["equivalent"])
+        self.assertFalse(difference["strict_match"])
         self.assertFalse(difference["emitted_order_equal"])
         self.assertTrue(difference["score_ranking_equal"])
         self.assertEqual(len(difference["order_differences"]), 2)
@@ -69,6 +74,23 @@ class ComparisonTest(unittest.TestCase):
         actual = deepcopy(reference)
         actual["version"] = "different"
         self.assertFalse(compare(reference, actual)["equivalent"])
+
+    def test_one_sided_omissions_stay_in_the_nonempty_denominator(self):
+        empty, tagged = output([]), output([concept("portrait", 0.6)])
+        stats = summarize([compare(tagged, empty), compare(empty, tagged), compare(empty, empty)])
+        self.assertEqual(stats["both_empty"], 1)
+        self.assertEqual(stats["nonempty_pairs"], 2)
+        self.assertEqual(stats["nonempty_strict_matches"], 0)
+        self.assertEqual(stats["strict_matches"], 1)
+
+    def test_ranking_change_inside_tolerance_still_fails_strict_check(self):
+        left = output([concept("a", 0.5), concept("b", 0.500001)])
+        right = output([concept("a", 0.500001), concept("b", 0.5)])
+        result = compare(left, right)
+        self.assertTrue(result["equivalent"])
+        self.assertTrue(result["emitted_order_equal"])
+        self.assertFalse(result["score_ranking_equal"])
+        self.assertFalse(result["strict_match"])
 
     def test_adapter_is_rejected_as_independent_reference(self):
         from serve import REVISION

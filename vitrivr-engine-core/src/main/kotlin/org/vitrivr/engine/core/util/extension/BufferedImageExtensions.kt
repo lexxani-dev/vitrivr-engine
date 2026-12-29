@@ -12,7 +12,10 @@ fun BufferedImage.setRGBArray(array: IntArray) = this.setRGB(0, 0, this.width, t
 
 
 /**
+ * Image input validation and decoding errors for retrieval queries.
  *
+ * @author Vajihe Ansari
+ * @version 1.0.0
  */
 fun BufferedImage(dataUrl: String) : BufferedImage {
     val base64 = dataUrl.substringAfter("base64,")

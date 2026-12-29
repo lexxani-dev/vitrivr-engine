@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Check original iART plugin output against vitrivr's persisted descriptors.
 
 Run on Windows after starting the original iART bridge and PostgreSQL container.

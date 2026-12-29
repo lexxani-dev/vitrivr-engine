@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Local three-way public iART / original reference / vitrivr comparison."""
 
 import argparse
@@ -40,6 +42,8 @@ def finite_score(value):
     return float(value)
 
 
+# @author Vajihe Ansari
+# @version 1.0.0
 class Comparison:
     def __init__(self, run, capture_root, base, schema, reference_url):
         self.run, self.capture = run, capture_root
@@ -184,6 +188,8 @@ class Comparison:
                 raise
 
 
+# @author Vajihe Ansari
+# @version 1.0.0
 class Handler(BaseHTTPRequestHandler):
     def send(self, status, data, content_type):
         self.send_response(status)

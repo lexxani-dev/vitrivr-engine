@@ -41,7 +41,12 @@ import java.nio.file.Path
 import java.util.UUID
 import java.util.concurrent.CopyOnWriteArrayList
 
-/** Lifecycle regression using the actual iART transport/extractor and controlled HTTP responses, not model inference. */
+/**
+ * Lifecycle regression using the actual iART transport/extractor and controlled HTTP responses, not model inference.
+ *
+ * @author Vajihe Ansari
+ * @version 1.0.0
+ */
 class IartFinalBatchPersistenceTest {
     @TempDir lateinit var temporary: Path
 
@@ -106,6 +111,10 @@ class IartFinalBatchPersistenceTest {
         }
     }
 
+    /**
+     * @author Vajihe Ansari
+     * @version 1.0.0
+     */
     private class ProbeAnalyser : Analyser<ImageContent, FloatVectorDescriptor> {
         override val contentClasses = setOf(ImageContent::class)
         override val descriptorClass = FloatVectorDescriptor::class
@@ -115,10 +124,18 @@ class IartFinalBatchPersistenceTest {
         override fun newRetrieverForQuery(field: Schema.Field<ImageContent, FloatVectorDescriptor>, query: Query, context: Context): Retriever<ImageContent, FloatVectorDescriptor> = throw UnsupportedOperationException()
     }
 
+    /**
+     * @author Vajihe Ansari
+     * @version 1.0.0
+     */
     private class ProbeExtractor(input: Operator<out Retrievable>, analyser: ProbeAnalyser, field: Schema.Field<ImageContent, FloatVectorDescriptor>, context: Context) : AbstractBatchedExtractor<ImageContent, FloatVectorDescriptor>(input, analyser, field, context) {
         override fun extract(batch: List<Retrievable>) = batch.map { listOf(FloatVectorDescriptor(retrievableId = it.id, vector = Value.FloatVector(floatArrayOf(1f)), field = field)) }
     }
 
+    /**
+     * @author Vajihe Ansari
+     * @version 1.0.0
+     */
     private class RecordingConnection : AbstractConnection("test", BlackholeConnectionProvider()) {
         private val delegate = BlackholeConnection("test", BlackholeConnectionProvider())
         val writes = mutableListOf<Descriptor<*>>()

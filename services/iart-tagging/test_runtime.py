@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Boundary parity tests for the CPU runtime, independent of learned model assets."""
 
 from pathlib import Path
@@ -10,11 +12,15 @@ import torch
 from torchscript_runtime import ModelFile, TorchScriptClient, TorchScriptRegistry
 
 
+# @author Vajihe Ansari
+# @version 1.0.0
 class TwoOutputs(torch.nn.Module):
     def forward(self, image):
         return image.float() / 255, image.to(torch.int64).sum(dim=2)
 
 
+# @author Vajihe Ansari
+# @version 1.0.0
 class RuntimeParityTest(unittest.TestCase):
     def test_raw_hwc_input_and_tuple_outputs_match_direct_torchscript(self):
         image = np.arange(60, dtype=np.uint8).reshape(4, 5, 3)

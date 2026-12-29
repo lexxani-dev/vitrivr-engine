@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Inventory the existing 50 local images and bounded public provenance evidence.
 
 No existing image, evaluation output, model or production configuration is edited.

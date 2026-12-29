@@ -43,7 +43,12 @@ import java.util.UUID
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
-/** Exercises the team batch writer with multiple descriptors and a partial final batch. */
+/**
+ * Exercises the team batch writer with multiple descriptors and a partial final batch.
+ *
+ * @author Vajihe Ansari
+ * @version 1.0.0
+ */
 class AbstractBatchedExtractorPersistenceTest {
     @TempDir lateinit var temporary: Path
 
@@ -191,6 +196,10 @@ class AbstractBatchedExtractorPersistenceTest {
         override fun toFlow(scope: CoroutineScope): Flow<Retrievable> = flowOf(*values)
     }
 
+    /**
+     * @author Vajihe Ansari
+     * @version 1.0.0
+     */
     private class ProbeAnalyser : Analyser<TextContent, FloatVectorDescriptor> {
         override val contentClasses = setOf(TextContent::class)
         override val descriptorClass = FloatVectorDescriptor::class
@@ -200,6 +209,10 @@ class AbstractBatchedExtractorPersistenceTest {
         override fun newRetrieverForQuery(field: Schema.Field<TextContent, FloatVectorDescriptor>, query: Query, context: Context): Retriever<TextContent, FloatVectorDescriptor> = throw UnsupportedOperationException()
     }
 
+    /**
+     * @author Vajihe Ansari
+     * @version 1.0.0
+     */
     private class ProbeExtractor : AbstractBatchedExtractor<TextContent, FloatVectorDescriptor> {
         constructor(input: Operator<out Retrievable>, analyser: ProbeAnalyser, field: Schema.Field<TextContent, FloatVectorDescriptor>, context: Context) : super(input, analyser, field, context)
         constructor(input: Operator<out Retrievable>, analyser: ProbeAnalyser, name: String, context: Context) : super(input, analyser, name, context)
@@ -208,6 +221,10 @@ class AbstractBatchedExtractorPersistenceTest {
         }
     }
 
+    /**
+     * @author Vajihe Ansari
+     * @version 1.0.0
+     */
     private class RecordingConnection(private val beforeWrite: (String) -> Unit = {}) : AbstractConnection("test", BlackholeConnectionProvider()) {
         private val delegate = BlackholeConnection("test", BlackholeConnectionProvider())
         val writes = mutableListOf<List<Descriptor<*>>>()

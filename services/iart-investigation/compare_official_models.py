@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Isolated read-only CPU/GPU TorchScript inspection and same-input diagnostics."""
 
 import argparse

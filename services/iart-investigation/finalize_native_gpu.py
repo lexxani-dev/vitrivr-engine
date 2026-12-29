@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Finish metrics from completed native inference after a metadata locale error.
 
 No model is loaded and no inference is repeated. The native progress and error

@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """One isolated color-management counterfactual on authorized provider sources."""
 
 import io

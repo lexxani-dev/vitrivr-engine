@@ -4,6 +4,7 @@ import org.vitrivr.engine.base.features.external.api.IartClassificationApi
 import org.vitrivr.engine.base.features.external.common.ExternalFesAnalyser
 import org.vitrivr.engine.base.features.external.common.FesExtractor
 import org.vitrivr.engine.core.context.Context
+import org.vitrivr.engine.core.model.content.element.ContentElement
 import org.vitrivr.engine.core.model.content.element.ImageContent
 import org.vitrivr.engine.core.model.descriptor.struct.IartLabelDescriptor
 import org.vitrivr.engine.core.model.metamodel.Schema
@@ -12,16 +13,21 @@ import org.vitrivr.engine.core.model.types.Value
 import org.vitrivr.engine.core.operators.Operator
 import java.util.UUID
 
-/** Persists every concept returned by the original iART plugin without extra ranking or truncation. */
-class IartClassificationExtractor : FesExtractor<ImageContent, IartLabelDescriptor> {
+/**
+ * Persists every concept returned by the original iART plugin without extra ranking or truncation.
+ *
+ * @author Vajihe Ansari
+ * @version 1.0.0
+ */
+class IartClassificationExtractor : FesExtractor<ContentElement<*>, IartLabelDescriptor> {
     constructor(
-        input: Operator<out Retrievable>, field: Schema.Field<ImageContent, IartLabelDescriptor>,
-        analyser: ExternalFesAnalyser<ImageContent, IartLabelDescriptor>, context: Context
+        input: Operator<out Retrievable>, field: Schema.Field<ContentElement<*>, IartLabelDescriptor>,
+        analyser: ExternalFesAnalyser<ContentElement<*>, IartLabelDescriptor>, context: Context
     ) : super(input, field, analyser, context)
 
     constructor(
         input: Operator<out Retrievable>, name: String,
-        analyser: ExternalFesAnalyser<ImageContent, IartLabelDescriptor>, context: Context
+        analyser: ExternalFesAnalyser<ContentElement<*>, IartLabelDescriptor>, context: Context
     ) : super(input, name, analyser, context)
 
     private fun parameter(key: String): String? = context[name, key] ?: field?.parameters?.get(key)

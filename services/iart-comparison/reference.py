@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Run unmodified pinned iART classifier plugins against a real RedisAI server.
 
 This reference deliberately does not import the vitrivr HTTP bridge, its runtime
@@ -17,10 +19,6 @@ import time
 import zipfile
 
 sys.dont_write_bytecode = True
-
-import imageio.v2 as imageio
-import redisai
-
 
 REVISION = "4e918250230594c7c09f26ab96cd664b7a392870"
 PARENT_REVISION = "895da77249cddde27ea5d38c1941766d15e8aa4f"
@@ -107,9 +105,28 @@ def inspect_runtime(container, host, port, client):
     }
 
 
+def read_manifest(path, expected_images=None):
+    manifest = json.loads(path.read_text(encoding="utf-8-sig"))
+    images = manifest.get("images")
+    if manifest.get("indexer_revision") != REVISION or not isinstance(images, list) or not images:
+        raise ValueError("Use a nonempty image manifest from the pinned vitrivr run")
+    if expected_images is not None and len(images) != expected_images:
+        raise ValueError(f"Expected {expected_images} images, found {len(images)}")
+    paths = {Path(entry["path"]).resolve() for entry in images}
+    if len(paths) != len(images):
+        raise ValueError("Duplicate image path in the vitrivr manifest")
+    return images
+
+
 def run(args):
     if args.output.resolve().drive.upper() != "D:":
         raise RuntimeError("Reference outputs must remain on D:")
+    images = read_manifest(args.manifest, args.expected_images)
+    if args.output.exists():
+        raise FileExistsError("Use a new --output path to preserve the saved reference")
+    import imageio.v2 as imageio
+    import redisai
+
     checked = verify_checkout(args.source_root, args.source_archive)
     if "torchscript_runtime" in sys.modules or "torch" in sys.modules:
         raise RuntimeError("The independent reference must not load the local TorchScript adapter")
@@ -169,10 +186,7 @@ def run(args):
     }
     runtime.update(inspected_runtime)
     result = {"runtime": runtime, "indexer_revision": REVISION, "assets": assets, "images": [], "complete": False}
-    manifest = json.loads(args.manifest.read_text(encoding="utf-8-sig"))
-    if manifest["indexer_revision"] != REVISION or len(manifest["images"]) != 8:
-        raise RuntimeError("Use the existing eight-image pinned manifest")
-    for ordinal, entry in enumerate(manifest["images"], start=1):
+    for ordinal, entry in enumerate(images, start=1):
         original_path = Path(entry["path"]).resolve(strict=True)
         if digest(original_path) != entry["sha256"]:
             raise RuntimeError("Test image differs from the completed vitrivr run: " + str(original_path))
@@ -194,12 +208,17 @@ def run(args):
             print(f"{ordinal:02d} {original_path.name} / {name}: {len(concepts)} concepts ({time.monotonic()-started:.3f}s)", flush=True)
         result["images"].append(image_result)
         save(args.output, result)
-    result["complete"] = True
     result["runtime"]["redis_info_ai"] = jsonable(client.execute_command("INFO", "ai"))
     result["runtime"]["model_info"] = {
         name: jsonable(client.execute_command("AI.INFO", configuration["model_name"]))
         for name, configuration in configurations.items()
     }
+    for name, values in result["runtime"]["model_info"].items():
+        info = dict(zip(values[::2], values[1::2]))
+        if info.get("calls") != len(images) or info.get("errors") != 0:
+            save(args.output, result)
+            raise RuntimeError(f"Expected {len(images)} successful reference calls for {name}")
+    result["complete"] = True
     save(args.output, result)
     print("Reference complete: " + str(args.output), flush=True)
 
@@ -210,6 +229,7 @@ def main():
     parser.add_argument("--source-archive", type=Path, default=Path("D:/vitrivr-iart/sources/indexer.zip"))
     parser.add_argument("--models-root", type=Path, default=Path("D:/vitrivr-iart/models"))
     parser.add_argument("--manifest", type=Path, required=True)
+    parser.add_argument("--expected-images", type=int, help="Reject a manifest of a different size before loading models")
     parser.add_argument("--transport-directory", type=Path)
     parser.add_argument("--output", type=Path, default=Path("D:/vitrivr-iart/comparison/reference.json"))
     parser.add_argument("--host", default="127.0.0.1")
@@ -218,6 +238,8 @@ def main():
     parser.add_argument("--attach-provenance", action="store_true", help="Verify and attach container evidence to an existing completed run without repeating inference")
     args = parser.parse_args()
     if args.attach_provenance:
+        import redisai
+
         result = json.loads(args.output.read_text(encoding="utf-8"))
         if not result.get("complete") or result["runtime"]["kind"] != "redisai" or result["indexer_revision"] != REVISION:
             raise RuntimeError("Expected a completed genuine RedisAI reference record")

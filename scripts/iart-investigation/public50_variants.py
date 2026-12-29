@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Diagnostic historical preprocessing on the ten mapped existing local images."""
 
 import io

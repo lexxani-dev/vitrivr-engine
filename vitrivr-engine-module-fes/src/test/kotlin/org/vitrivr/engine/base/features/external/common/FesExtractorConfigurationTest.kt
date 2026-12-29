@@ -21,7 +21,12 @@ import org.vitrivr.engine.core.operators.ingest.Extractor
 import org.vitrivr.engine.core.operators.retrieve.Retriever
 import java.nio.file.Path
 
-/** Protects team FES fallback behavior while preserving the corrected timeout key. */
+/**
+ * Protects team FES fallback behavior while preserving the corrected timeout key.
+ *
+ * @author Vajihe Ansari
+ * @version 1.0.0
+ */
 class FesExtractorConfigurationTest {
     @TempDir lateinit var temporary: Path
     private val fieldSettings = mapOf("host" to "http://field", "model" to "field-model", "timeoutMs" to "111", "pollingIntervalMs" to "222", "retries" to "4")
@@ -88,8 +93,16 @@ class FesExtractorConfigurationTest {
         override fun toFlow(scope: CoroutineScope): Flow<Retrievable> = emptyFlow()
     }
 
+    /**
+     * @author Vajihe Ansari
+     * @version 1.0.0
+     */
     private data class Settings(val host: String, val model: String, val timeout: Long, val polling: Long, val retries: Int)
 
+    /**
+     * @author Vajihe Ansari
+     * @version 1.0.0
+     */
     private class ProbeAnalyser : ExternalFesAnalyser<TextContent, FloatVectorDescriptor>() {
         override val contentClasses = setOf(TextContent::class)
         override val descriptorClass = FloatVectorDescriptor::class
@@ -99,6 +112,10 @@ class FesExtractorConfigurationTest {
         override fun newRetrieverForQuery(field: Schema.Field<TextContent, FloatVectorDescriptor>, query: Query, context: Context): Retriever<TextContent, FloatVectorDescriptor> = throw UnsupportedOperationException()
     }
 
+    /**
+     * @author Vajihe Ansari
+     * @version 1.0.0
+     */
     private class ProbeExtractor : FesExtractor<TextContent, FloatVectorDescriptor> {
         constructor(input: Operator<out Retrievable>, analyser: ProbeAnalyser, field: Schema.Field<TextContent, FloatVectorDescriptor>, context: Context) : super(input, field, analyser, context)
         constructor(input: Operator<out Retrievable>, analyser: ProbeAnalyser, name: String, context: Context) : super(input, name, analyser, context)

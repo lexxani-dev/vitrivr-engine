@@ -65,8 +65,10 @@ silently delete cached models or prior output files.
 
 ## Inputs and output contract
 
-The comparison starts with the eight images in the existing vitrivr test
-manifest. Both the original reference and vitrivr receive the same Java-decoded
+The comparison uses all distinct image paths in the vitrivr test manifest.
+The example above used eight images. For another size, see [the larger
+collection instructions](README.md#evaluate-a-larger-collection-issue-15).
+Use a new output file for new inference. Both the original reference and vitrivr receive the same Java-decoded
 PNG pixel transport. This isolates the model runtime and persistence boundary
 from possible Java/Python JPEG decoding differences. It does not assert that
 every JPEG decoder produces identical pixels. No additional image transform is
@@ -80,10 +82,10 @@ revision. The original unsorted IconclassCLIP order is not changed to a score
 ranking in the reference record.
 
 The output JSON has `runtime.kind = "redisai"`, an eleven-entry `assets` hash
-mapping, and eight `images` with a `classifiers` dictionary. It is saved after
-each completed image with `complete=false`, then marked complete only after all
-forty classifier calls finish. `AI.INFO` counters record eight calls and zero
-errors for each model. Consumers must refuse incomplete records.
+mapping and one entry in `images` per input with a `classifiers` dictionary.
+It is saved after each completed image with `complete=false`. A run is marked
+complete only when all five classifiers finish and each model's `AI.INFO` counters
+show one call per image and zero errors. Consumers must refuse incomplete records.
 
 The first completed run gained the container-inspection evidence immediately
 after inference through `--attach-provenance`; it changed metadata only. Future

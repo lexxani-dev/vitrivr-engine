@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Serve unmodified iART classifier plugins from an external pinned checkout."""
 
 import argparse
@@ -23,6 +25,7 @@ import imageio.v2 as imageio
 import torch
 
 from torchscript_runtime import TorchScriptRegistry, install_runtime_modules
+from iconclass_cpu import ICON, import_classes, load_iconclass, prepare_backend
 
 
 REVISION = "4e918250230594c7c09f26ab96cd664b7a392870"
@@ -76,27 +79,31 @@ def original_configurations(source_root, models_root):
     return configurations
 
 
+# @author Vajihe Ansari
+# @version 1.0.0
 class OriginalClassifiers:
-    def __init__(self, source_root, models_root):
+    def __init__(self, source_root, models_root, *, iconclass_container=None, client_dir=None):
         self.source_root = source_root.resolve(strict=True)
         self.models_root = models_root.resolve(strict=True)
         verify_source(self.source_root)
         self.configurations = original_configurations(self.source_root, self.models_root)
         self.registry = TorchScriptRegistry()
-        install_runtime_modules(self.registry)
+        self.iconclass_backend, clients = None, None
+        if iconclass_container:
+            self.iconclass_backend, clients = prepare_backend(iconclass_container, client_dir)
         sys.path.insert(0, str(self.source_root / "src"))
-        self.classes = {}
-        for name, module_name in CLASSIFIER_MODULES.items():
-            module = importlib.import_module("iart_indexer.plugins.classifier." + module_name)
-            self.classes[name] = getattr(module, name)
+        self.classes = import_classes(CLASSIFIER_MODULES, lambda: install_runtime_modules(self.registry), clients)
         self.utils = importlib.import_module("iart_indexer.utils")
         self.plugins = {}
+        if self.iconclass_backend:
+            self.plugins[ICON] = load_iconclass(self.classes[ICON], self.configurations[ICON], self.iconclass_backend)
         self.lock = threading.Lock()
 
     def describe(self):
         return {
             "indexer_revision": REVISION,
-            "runtime": "torchscript-cpu",
+            "runtime": "torchscript-cpu+redisai-iconclass" if self.iconclass_backend else "torchscript-cpu",
+            **({"iconclass_backend": self.iconclass_backend} if self.iconclass_backend else {}),
             "classifiers": [
                 {
                     "classifier": name,
@@ -153,6 +160,8 @@ class OriginalClassifiers:
                 self.registry.clear_tensors()
 
 
+# @author Vajihe Ansari
+# @version 1.0.0
 class ClassifierHandler(BaseHTTPRequestHandler):
     def write_json(self, status, payload):
         encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False).encode("utf-8")
@@ -202,12 +211,18 @@ def main():
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=5006)
     parser.add_argument("--threads", type=int, default=4)
+    parser.add_argument("--iconclass-redisai-container", help="Dedicated, fresh RedisAI CPU container for IconclassCLIP only")
+    parser.add_argument("--redisai-client-dir", type=Path, help="Optional site-packages directory for redisai and ml2rt")
     arguments = parser.parse_args()
+    if arguments.redisai_client_dir and not arguments.iconclass_redisai_container:
+        parser.error("--redisai-client-dir requires --iconclass-redisai-container")
     if arguments.threads < 1:
         parser.error("threads must be positive")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     torch.set_num_threads(arguments.threads)
-    classifiers = OriginalClassifiers(arguments.source_root, arguments.models_root)
+    classifiers = OriginalClassifiers(arguments.source_root, arguments.models_root,
+                                      iconclass_container=arguments.iconclass_redisai_container,
+                                      client_dir=arguments.redisai_client_dir)
     server = ThreadingHTTPServer((arguments.host, arguments.port), ClassifierHandler)
     server.classifiers = classifiers
     logging.info("Original iART classifiers serving at http://%s:%d", arguments.host, arguments.port)

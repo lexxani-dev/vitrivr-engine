@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Isolated official archive acquisition; never mutates production model assets."""
 
 import argparse
@@ -19,6 +21,8 @@ def save(path, value):
     path.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
 
 
+# @author Vajihe Ansari
+# @version 1.0.0
 class BoundedReader:
     def __init__(self, source, limit):
         self.source, self.limit, self.count = source, limit, 0

@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Isolated GPU-archive/device-remapped diagnostics against public vectors."""
 
 import json

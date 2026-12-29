@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Bounded public-image reference using the preserved original iART retrieval code.
 
 Only orchestration differs from the successful twelve-image reference: a new
@@ -65,6 +67,8 @@ def verified_reused_reference(original, args):
     guard. The original plugins explicitly support already registered models.
     Collection vectors and rankings are computed anew in this process.
     """
+    # @author Vajihe Ansari
+    # @version 1.0.0
     class VerifiedReusedReference(original.OriginalRetrieval):
         def __init__(self):
             if "torch" in sys.modules or "torchscript_runtime" in sys.modules:

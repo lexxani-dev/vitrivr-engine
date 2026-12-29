@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Acquire only the fixed, individually authorized public iART evaluation subset."""
 
 import argparse

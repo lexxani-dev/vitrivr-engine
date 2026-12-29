@@ -1,9 +1,12 @@
 package org.vitrivr.engine.query.model.api.result
 
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import org.vitrivr.engine.core.model.retrievable.Retrievable
+import org.vitrivr.engine.core.model.descriptor.struct.IartLabelDescriptor
 import org.vitrivr.engine.core.model.retrievable.attributes.PropertyAttribute
 import org.vitrivr.engine.core.model.retrievable.attributes.ScoreAttribute
 import org.vitrivr.engine.core.model.types.DescriptorMapContentOnlySerializer
@@ -13,6 +16,13 @@ import javax.swing.text.html.HTMLEditorKit
 
 typealias RetrievableIdString = String
 
+/**
+ * API representation of a retrieved image, including all matching original iART tags.
+ *
+ * @author Vajihe Ansari
+ * @version 1.0.0
+ */
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class QueryResultRetrievable(
     val id: RetrievableIdString,
@@ -21,7 +31,9 @@ data class QueryResultRetrievable(
     val relationship: MutableMap<String, QueryResultRetrievable>,
     val properties: Map<String, String>,
     @Serializable(with = DescriptorMapContentOnlySerializer::class)
-    val descriptors: Map<String, Value<*>>
+    val descriptors: Map<String, Value<*>>,
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val tagMatches: List<IartTagMatch> = emptyList()
 ) {
     constructor(retrieved: Retrievable) : this(
         retrieved.id.toString(),
@@ -33,7 +45,15 @@ data class QueryResultRetrievable(
             descriptor.values().map {
                 descriptor.field?.fieldName + "." + it.key to  toValue(it.value!!)
             }
-        }.toMap()
+        }.toMap(),
+        retrieved.descriptors.filterIsInstance<IartLabelDescriptor>()
+            .sortedWith(compareBy(
+                { it.field?.fieldName.orEmpty() },
+                { (it.values()["classifier"] as? Value.String)?.value.orEmpty() },
+                { (it.values()["position"] as? Value.Int)?.value ?: Int.MAX_VALUE },
+                { it.id.toString() }
+            ))
+            .map(::IartTagMatch)
     )
 
     companion object {

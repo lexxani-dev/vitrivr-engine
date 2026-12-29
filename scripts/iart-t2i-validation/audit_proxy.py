@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Transparent, evaluation-only trace of actual production CLIP requests.
 
 Request bodies are forwarded unchanged. Decoded arrays/model-input hashes are
@@ -45,6 +47,8 @@ def tensor(value):
             "sha256": hashlib.sha256(value.tobytes()).hexdigest()}
 
 
+# @author Vajihe Ansari
+# @version 1.0.0
 class Audit:
     def __init__(self, run, upstream):
         self.run, self.upstream = run, upstream.rstrip("/")
@@ -101,6 +105,8 @@ class Audit:
         return record, payload, tokens
 
 
+# @author Vajihe Ansari
+# @version 1.0.0
 class Handler(BaseHTTPRequestHandler):
     def reply(self, status, body, content_type="application/json; charset=utf-8"):
         self.send_response(status)

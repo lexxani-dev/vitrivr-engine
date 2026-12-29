@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Extend the existing local comparison with original-CLIP sentence retrieval."""
 
 import argparse
@@ -38,6 +40,8 @@ def request(url, payload=None):
     return evaluate.request_json(url, payload, timeout=600)
 
 
+# @author Vajihe Ansari
+# @version 1.0.0
 class SemanticRetrieval:
     def __init__(self, run, base, schema, reference_url):
         self.run, self.base, self.schema = run, base, schema
@@ -133,6 +137,8 @@ class SemanticRetrieval:
         }
 
 
+# @author Vajihe Ansari
+# @version 1.0.0
 class Handler(tagging.Handler):
     def do_GET(self):
         path = urlsplit(self.path).path

@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Fresh-load CPU execution of official GPU graphs after explicit device remapping.
 
 The preceding unaltered GPU attempts and failed cached-plan remap are preserved.

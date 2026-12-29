@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Bounded original iART / vitrivr semantic retrieval end-to-end evaluation."""
 
 import argparse

@@ -41,7 +41,12 @@ import java.util.UUID
 import java.util.concurrent.CopyOnWriteArrayList
 import javax.imageio.ImageIO
 
-/** Regression tests of actual HTTP transport, extractor selection and legacy behavior. */
+/**
+ * Regression tests of actual HTTP transport, extractor selection and legacy behavior.
+ *
+ * @author Vajihe Ansari
+ * @version 1.0.0
+ */
 class CLIPSourceInputTest {
     @TempDir
     lateinit var temporary: Path

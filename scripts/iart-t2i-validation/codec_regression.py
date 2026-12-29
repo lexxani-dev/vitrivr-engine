@@ -1,3 +1,5 @@
+# @author Vajihe Ansari
+# @version 1.0.0
 """Reference-based format regressions, including the actual production source path."""
 
 import argparse

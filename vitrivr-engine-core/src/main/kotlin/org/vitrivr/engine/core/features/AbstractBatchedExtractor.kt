@@ -22,7 +22,8 @@ import org.vitrivr.engine.core.operators.ingest.Extractor
  *
  * @author Fynn Faber
  * @author Ralph Gasser
- * @version 1.2.0
+ * @author Vajihe Ansari
+ * @version 1.2.1
  */
 abstract class AbstractBatchedExtractor<C : ContentElement<*>, D : Descriptor<*>> private constructor(
     final override val name: String,
